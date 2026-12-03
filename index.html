@@ -4,270 +4,183 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Dunyodagi eng yaxshi onasiz — @sadi.vsn</title>
-
-  <!-- Poetik o'zbekcha subtitrlar uchun Google Fonts (Playfair Display & Cormorant Garamond) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet" />
-
   <style>
-    *, *::before, *::after {
+    * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
     }
 
     html, body {
       width: 100%;
-      height: 100vh;
-      height: 100dvh;
-      background-color: #000000;
+      height: 100%;
+      background: #000000;
       overflow: hidden;
+      font-family: Georgia, "Times New Roman", serif;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, 'Times New Roman', serif;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-      -webkit-user-select: none;
     }
 
-    .stage-wrap {
+    .stage {
       position: relative;
+      height: 100vh;
+      height: 100dvh;
+      aspect-ratio: 9 / 16;
+      max-width: 100vw;
+      background: #040710;
+      overflow: hidden;
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.9);
+    }
+
+    canvas {
       width: 100%;
       height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background-color: #000000;
-      overflow: hidden;
-    }
-
-    /* 9:16 vertikal sahna har qanday ekran o'lchamiga mukammal moslashadi */
-    #mainCanvas {
       display: block;
-      height: 100vh;
-      height: 100dvh;
-      width: auto;
-      max-width: 100vw;
-      max-height: 100dvh;
-      aspect-ratio: 9 / 16;
-      background-color: #030712;
-      cursor: pointer;
     }
 
-    @supports (width: min(1px, 2px)) {
-      #mainCanvas {
-        width: min(100vw, calc(100dvh * 9 / 16));
-        height: min(100dvh, calc(100vw * 16 / 9));
-      }
-    }
-
-    /* Minimal markaziy Play / Replay va 1080p Eksport qatlami */
-    #overlayUI {
-      position: fixed;
+    .controls {
+      position: absolute;
       inset: 0;
-      z-index: 10;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 20px;
-      background: rgba(0, 0, 0, 0.14);
-      transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      gap: 18px;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+      z-index: 10;
     }
 
-    #overlayUI.is-hidden {
+    .controls.hidden {
       opacity: 0;
       pointer-events: none;
     }
 
-    #playBtn {
-      border: none;
-      background: transparent;
-      padding: 8px;
-      cursor: pointer;
-      outline: none;
-    }
-
-    .glass-circle {
-      width: 84px;
-      height: 84px;
-      border-radius: 9999px;
+    .play-btn {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(246, 211, 140, 0.72);
+      background: rgba(8, 13, 26, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(4, 9, 22, 0.52);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1.5px solid rgba(255, 204, 102, 0.48);
-      box-shadow:
-        0 0 40px rgba(255, 157, 59, 0.28),
-        inset 0 0 18px rgba(255, 236, 198, 0.14);
-      transition:
-        transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-        background-color 0.24s ease,
-        border-color 0.24s ease,
-        box-shadow 0.24s ease;
+      cursor: pointer;
+      pointer-events: auto;
+      box-shadow: 0 0 28px rgba(246, 211, 140, 0.25);
+      transition: transform 0.2s ease, background 0.2s ease;
     }
 
-    #playBtn:hover .glass-circle {
-      transform: scale(1.07);
-      background: rgba(10, 24, 48, 0.72);
-      border-color: rgba(255, 204, 102, 0.88);
-      box-shadow:
-        0 0 54px rgba(255, 157, 59, 0.48),
-        inset 0 0 22px rgba(255, 236, 198, 0.22);
+    .play-btn:active {
+      transform: scale(0.94);
     }
 
-    #playBtn:active .glass-circle {
-      transform: scale(0.95);
+    .play-btn svg {
+      width: 28px;
+      height: 28px;
+      fill: #f7dba0;
+      margin-left: 3px;
     }
 
-    .btn-icon {
-      width: 34px;
-      height: 34px;
-      color: #ffcc66;
-      filter: drop-shadow(0 2px 10px rgba(255, 157, 59, 0.45));
-    }
-
-    .btn-icon-play {
-      margin-left: 4px;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    #exportBtn {
+    .export-btn {
+      pointer-events: auto;
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 11px 22px;
-      border-radius: 9999px;
-      background: rgba(4, 9, 22, 0.58);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 204, 102, 0.38);
-      color: #faebd0;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      padding: 10px 20px;
+      border-radius: 999px;
+      border: 1px solid rgba(246, 211, 140, 0.45);
+      background: rgba(12, 16, 28, 0.78);
+      color: #f4dfb0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       font-size: 13px;
       font-weight: 500;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.3px;
       cursor: pointer;
-      transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: background 0.2s ease, transform 0.2s ease;
     }
 
-    #exportBtn:hover {
-      background: rgba(15, 34, 64, 0.82);
-      border-color: rgba(255, 204, 102, 0.85);
-      transform: translateY(-1px);
-    }
-
-    #exportBtn:active {
+    .export-btn:active {
       transform: scale(0.96);
     }
 
-    #exportErrorMsg {
-      max-width: 320px;
-      text-align: center;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      font-size: 12.5px;
-      line-height: 1.5;
-      color: #faebd0;
-      background: rgba(4, 9, 22, 0.88);
-      border: 1px solid rgba(255, 204, 102, 0.36);
-      border-radius: 14px;
-      padding: 12px 16px;
+    .export-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: #f4dfb0;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
 
-    /* Eksport jarayoni pastki burchak ko'rsatkichi (kanvas ustiga yozilmaydi) */
-    #exportBadge {
-      position: fixed;
-      bottom: 16px;
+    .status-pill {
+      position: absolute;
+      top: 16px;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 25;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 9px 16px;
-      border-radius: 9999px;
-      background: rgba(4, 9, 22, 0.88);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 204, 102, 0.42);
-      color: #faebd0;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      font-size: 12.5px;
-      white-space: nowrap;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
-    }
-
-    .pulse-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 9999px;
-      background-color: #ffcc66;
-      animation: pulseDot 1.1s infinite ease-in-out;
-    }
-
-    @keyframes pulseDot {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.3; transform: scale(0.72); }
-    }
-
-    #cancelExportBtn {
-      border: none;
-      background: transparent;
-      color: #ffcc66;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(8, 12, 22, 0.85);
+      border: 1px solid rgba(246, 211, 140, 0.35);
+      color: #f6dca4;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       font-size: 12px;
-      font-weight: 500;
-      text-decoration: underline;
-      cursor: pointer;
-      padding: 2px 4px;
+      letter-spacing: 0.3px;
+      z-index: 20;
+      display: none;
+      white-space: nowrap;
     }
 
-    /* Eksport tayyor oynasi (iPhone Safari & Chrome uchun ishonchli saqlash) */
-    #exportModal {
-      position: fixed;
+    .modal-backdrop {
+      position: absolute;
       inset: 0;
-      z-index: 30;
-      display: flex;
+      background: rgba(3, 6, 14, 0.84);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
       align-items: center;
       justify-content: center;
       padding: 20px;
-      background: rgba(2, 5, 12, 0.72);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      z-index: 30;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
     }
 
     .modal-card {
       width: 100%;
-      max-width: 330px;
-      background: rgba(8, 17, 36, 0.92);
-      border: 1px solid rgba(255, 204, 102, 0.36);
-      border-radius: 22px;
-      padding: 24px 20px;
+      max-width: 310px;
+      background: #0b1120;
+      border: 1px solid rgba(246, 211, 140, 0.35);
+      border-radius: 18px;
+      padding: 20px;
       text-align: center;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      color: #faebd0;
+      color: #f5e6c4;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
     }
 
-    .modal-title {
-      font-family: 'Playfair Display', Georgia, serif;
-      font-size: 20px;
+    .modal-card h3 {
+      font-size: 16px;
       font-weight: 600;
-      color: #ffdf9e;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
+      color: #f8dfa8;
     }
 
-    .modal-sub {
+    .modal-card p {
       font-size: 12.5px;
-      color: rgba(250, 235, 208, 0.76);
-      margin-bottom: 18px;
       line-height: 1.45;
+      color: rgba(245, 230, 196, 0.78);
+      margin-bottom: 16px;
     }
 
     .modal-actions {
@@ -278,1806 +191,1704 @@
 
     .modal-btn {
       width: 100%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 12px 16px;
-      border-radius: 14px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(246, 211, 140, 0.45);
+      background: rgba(246, 211, 140, 0.14);
+      color: #fae5b8;
       font-size: 13.5px;
       font-weight: 600;
-      cursor: pointer;
       text-decoration: none;
-      border: 1px solid transparent;
-      transition: transform 0.18s ease, background-color 0.2s ease, border-color 0.2s ease;
+      cursor: pointer;
+      display: inline-block;
     }
 
-    .modal-btn:active {
-      transform: scale(0.97);
+    .modal-btn.primary {
+      background: linear-gradient(135deg, #e5b762, #c9923a);
+      color: #090d18;
+      border: none;
     }
 
-    .modal-btn-primary {
-      background: linear-gradient(135deg, #ffcc66, #e6952e);
-      color: #091224;
-    }
-
-    .modal-btn-secondary {
-      background: rgba(255, 204, 102, 0.14);
-      border-color: rgba(255, 204, 102, 0.42);
-      color: #ffdf9e;
-    }
-
-    .modal-btn-ghost {
+    .modal-btn.ghost {
       background: transparent;
-      border-color: rgba(250, 235, 208, 0.18);
-      color: rgba(250, 235, 208, 0.8);
+      border-color: rgba(255, 255, 255, 0.18);
+      color: rgba(255, 255, 255, 0.72);
       font-weight: 500;
     }
   </style>
 </head>
 <body>
-  <main class="stage-wrap">
-    <!-- 1080x1920 mantiqiy o'lchamli asosiy Canvas -->
-    <canvas id="mainCanvas" width="1080" height="1920" aria-label="Dunyodagi eng yaxshi onasiz 2D siluet animatsiyasi"></canvas>
+  <div class="stage" id="stage">
+    <canvas id="sceneCanvas" width="1080" height="1920"></canvas>
 
-    <!-- Play / Replay va 1080p Eksport tugmalari -->
-    <div id="overlayUI">
-      <button id="playBtn" type="button" aria-label="Ijro etish">
-        <span class="glass-circle">
-          <svg id="iconPlay" class="btn-icon btn-icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.6-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z" />
-          </svg>
-          <svg id="iconReplay" class="btn-icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-            <path d="M3 3v5h5" />
-          </svg>
-        </span>
+    <div class="status-pill" id="statusPill">Eksport tayyorlanmoqda...</div>
+
+    <div class="controls" id="controls">
+      <button class="play-btn" id="playBtn" aria-label="Play">
+        <svg id="playIcon" viewBox="0 0 24 24">
+          <path d="M8 5v14l11-7z"></path>
+        </svg>
       </button>
-
-      <button id="exportBtn" type="button" title="1080p HD video yaratish (klaviatura: E)">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffcc66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-          <polyline points="7 10 12 15 17 10" />
-          <line x1="12" y1="15" x2="12" y2="3" />
+      <button class="export-btn" id="exportBtn">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 3v12"></path>
+          <path d="M7 10l5 5 5-5"></path>
+          <path d="M5 20h14"></path>
         </svg>
         <span>1080p Eksport</span>
       </button>
-
-      <p id="exportErrorMsg" class="hidden"></p>
     </div>
 
-    <!-- Eksport jarayoni indikatori (kanvasdan tashqarida) -->
-    <div id="exportBadge" class="hidden">
-      <span class="pulse-dot"></span>
-      <span id="exportProgressText">Eksport qilinmoqda... 0%</span>
-      <button id="cancelExportBtn" type="button">Bekor qilish</button>
-    </div>
-
-    <!-- Eksport tayyor oynasi (iOS Safari va Desktop Chrome uchun) -->
-    <div id="exportModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
+    <div class="modal-backdrop" id="exportModal">
       <div class="modal-card">
-        <h2 id="exportModalTitle" class="modal-title">1080p Video Tayyor</h2>
-        <p id="exportModalInfo" class="modal-sub">Video muvaffaqiyatli yozib olindi. Quyidagi tugmalar orqali saqlashingiz mumkin.</p>
+        <h3>Video tayyor</h3>
+        <p id="exportInfo">1080×1920 formatda yozib olindi. Quyidagi tugmalardan biri orqali saqlang.</p>
         <div class="modal-actions">
-          <a id="downloadFileBtn" class="modal-btn modal-btn-primary" href="#" download="sadi_vsn_onam_1080p.mp4">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="7 10 12 15 17 10" />
-              <line x1="12" y1="15" x2="12" y2="3" />
-            </svg>
-            <span>Faylni saqlash</span>
-          </a>
-
-          <button id="shareFileBtn" type="button" class="modal-btn modal-btn-secondary hidden">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
-              <polyline points="16 6 12 2 8 6" />
-              <line x1="12" y1="2" x2="12" y2="15" />
-            </svg>
-            <span>Ulashish / Galereya</span>
-          </button>
-
-          <button id="closeModalBtn" type="button" class="modal-btn modal-btn-ghost">
-            Yopish / Qayta ko‘rish
-          </button>
+          <a class="modal-btn primary" id="downloadLink" download="dunyodagi-eng-yaxshi-onasiz.mp4">Faylni saqlash</a>
+          <button class="modal-btn" id="shareBtn" style="display:none;">Ulashish / Galereya</button>
+          <button class="modal-btn ghost" id="closeModalBtn">Yopish</button>
         </div>
       </div>
     </div>
-  </main>
+  </div>
 
   <script>
     (function () {
       'use strict';
 
-      /**
-       * =========================================================================
-       * «Dunyodagi eng yaxshi onasiz» — @sadi.vsn 2D Siluet Animatsiya Dvigateli
-       * O'lcham: 1080 x 1920 (9:16) | Davomiyligi: 20.566 soniya | 60 FPS
-       * Standart Canvas 2D API (OffscreenCanvas, roundRect, colorSpace ishlatilmaydi)
-       * =========================================================================
-       */
+      var W = 1080;
+      var H = 1920;
+      var DURATION = 20.566;
 
-      const W = 1080;
-      const H = 1920;
-      const TOTAL_DURATION = 20.566;
-      const CROSSFADE_DUR = 0.55;
-      const SILHOUETTE = '#040710';
+      var canvas = document.getElementById('sceneCanvas');
+      var ctx = canvas.getContext('2d');
 
-      // 4 ta hissiy sahna vaqt oralig'i
-      const SCENES = [
-        { id: 0, start: 0.0,  end: 5.4    }, // 1: Tepalikda ona va o'g'il, mehrli qo'l
-        { id: 1, start: 5.4,  end: 10.5   }, // 2: Iliq xona xotirasi, yomg'irli deraza, ona va bola
-        { id: 2, start: 10.5, end: 14.7   }, // 3: Yulduzli tun ostida samimiy duo va ko'tariluvchi nurlar
-        { id: 3, start: 14.7, end: 20.566 }, // 4: "Ummī..." — mehrli quchoq, kamera uzoqlashuvi, @sadi.vsn
-      ];
+      // Unified offscreen canvases for clean silhouette & outer golden rim light
+      var silCanvas = document.createElement('canvas');
+      silCanvas.width = W;
+      silCanvas.height = H;
+      var silCtx = silCanvas.getContext('2d');
 
-      // O'zbekcha sinxron subtitrlar
-      const SUBTITLES = [
-        { start: 0.6,  end: 2.9,   italic: false, lines: ['Sizga qanday farzand bo‘ldim bilmadim-u,'] },
-        { start: 2.9,  end: 5.3,   italic: false, lines: ['lekin siz dunyodagi eng yaxshi onasiz.'] },
-        { start: 5.5,  end: 7.9,   italic: false, lines: ['Birovning onasiga qarab men,'] },
-        { start: 7.9,  end: 10.4,  italic: false, lines: ['qaniydi shu ayol meni onam bo‘lsa demadim.'] },
-        { start: 10.6, end: 13.3,  italic: false, lines: ['Allohim sizni jannati bilan siylasin.'] },
-        { start: 13.3, end: 14.65, italic: false, lines: ['Amin.'] },
-        { start: 15.2, end: 18.2,  italic: true,  lines: ['Ummī...'] },
-      ];
+      var rimCanvas = document.createElement('canvas');
+      rimCanvas.width = W;
+      rimCanvas.height = H;
+      var rimCtx = rimCanvas.getContext('2d');
 
-      // DOM elementlari
-      const mainCanvas = document.getElementById('mainCanvas');
-      const mainCtx = mainCanvas.getContext('2d');
-      const overlayUI = document.getElementById('overlayUI');
-      const playBtn = document.getElementById('playBtn');
-      const exportBtn = document.getElementById('exportBtn');
-      const exportErrorMsg = document.getElementById('exportErrorMsg');
-      const exportBadge = document.getElementById('exportBadge');
-      const exportProgressText = document.getElementById('exportProgressText');
-      const cancelExportBtn = document.getElementById('cancelExportBtn');
-      const iconPlay = document.getElementById('iconPlay');
-      const iconReplay = document.getElementById('iconReplay');
+      // Anti-banding 128x128 subtle monochrome grain canvas
+      var grainCanvas = document.createElement('canvas');
+      grainCanvas.width = 128;
+      grainCanvas.height = 128;
+      var grainCtx = grainCanvas.getContext('2d');
+      (function buildGrain() {
+        var img = grainCtx.createImageData(128, 128);
+        var d = img.data;
+        var seed = 4219;
+        for (var i = 0; i < d.length; i += 4) {
+          seed = (seed * 16807) % 2147483647;
+          var v = (seed & 255);
+          d[i] = v;
+          d[i + 1] = v;
+          d[i + 2] = v;
+          d[i + 3] = 9;
+        }
+        grainCtx.putImageData(img, 0, 0);
+      })();
 
-      // Eksport tayyor modali elementlari
-      const exportModal = document.getElementById('exportModal');
-      const exportModalInfo = document.getElementById('exportModalInfo');
-      const downloadFileBtn = document.getElementById('downloadFileBtn');
-      const shareFileBtn = document.getElementById('shareFileBtn');
-      const closeModalBtn = document.getElementById('closeModalBtn');
-
-      // 0.55s silliq crossfade uchun 2 ta oddiy bufer kanvas
-      const bufA = document.createElement('canvas');
-      bufA.width = W;
-      bufA.height = H;
-      const ctxA = bufA.getContext('2d');
-
-      const bufB = document.createElement('canvas');
-      bufB.width = W;
-      bufB.height = H;
-      const ctxB = bufB.getContext('2d');
-
-      // Dastur holati
-      const state = {
-        time: 0,
-        idleTime: 0,
-        isPlaying: false,
-        isEnded: false,
-        isExporting: false,
-        audioActive: false,
-        lastTs: 0,
-      };
-
-      // Lazy-loaded Audio, WebAudio va MediaRecorder
-      let audioEl = null;
-      let audioFallbackTried = false;
-      let audioCtx = null;
-      let mediaSourceNode = null;
-      let mediaStreamDest = null;
-      let activeRecorder = null;
-      let recordedChunks = [];
-      let exportCancelled = false;
-      let lastExportUrl = null;
-      let lastExportFile = null;
-
-      // =========================================================================
-      // MATEMATIKA VA YORDAMCHI FUNKSIYALAR
-      // =========================================================================
-      function mulberry32(seed) {
+      // Deterministic PRNG
+      function createRng(seed) {
+        var s = seed % 2147483647;
+        if (s <= 0) s += 2147483646;
         return function () {
-          let t = (seed += 0x6d2b79f5);
-          t = Math.imul(t ^ (t >>> 15), t | 1);
-          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+          s = (s * 16807) % 2147483647;
+          return (s - 1) / 2147483646;
         };
       }
 
+      // Utility math
       function clamp(v, min, max) {
-        return Math.max(min, Math.min(max, v));
+        return v < min ? min : (v > max ? max : v);
       }
-
       function lerp(a, b, t) {
         return a + (b - a) * t;
       }
-
-      function smoothstep(e0, e1, x) {
-        const t = clamp((x - e0) / (e1 - e0), 0, 1);
+      function smoothstep(edge0, edge1, x) {
+        var t = clamp((x - edge0) / (edge1 - edge0), 0, 1);
         return t * t * (3 - 2 * t);
       }
 
-      function easeOutCubic(t) {
-        const u = clamp(t, 0, 1);
-        return 1 - Math.pow(1 - u, 3);
+      // Pre-generated particles
+      var rng = createRng(9082004);
+      var stars = [];
+      for (var i = 0; i < 115; i++) {
+        stars.push({
+          x: rng() * W,
+          y: rng() * (H * 0.62),
+          r: 0.9 + rng() * 2.1,
+          phase: rng() * Math.PI * 2,
+          speed: 0.7 + rng() * 1.8,
+          cross: rng() > 0.88
+        });
       }
 
-      function easeInOutCubic(t) {
-        const u = clamp(t, 0, 1);
-        return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+      var leaves = [];
+      for (var l = 0; l < 18; l++) {
+        leaves.push({
+          x: rng() * W,
+          y: 420 + rng() * 1020,
+          vx: -14 - rng() * 22,
+          vy: 18 + rng() * 24,
+          size: 11 + rng() * 11,
+          rot: rng() * Math.PI * 2,
+          rotSpeed: (rng() - 0.5) * 1.4,
+          sway: rng() * Math.PI * 2
+        });
       }
 
-      // =========================================================================
-      // OLDINDAN YARATILGAN SPRITLAR: HILOL VA 128x128 ANTI-BANDING DONADORLIK
-      // =========================================================================
-      const moonSprite = document.createElement('canvas');
-      moonSprite.width = 240;
-      moonSprite.height = 240;
-      try {
-        const mc = moonSprite.getContext('2d');
-        const cx = 120, cy = 120, r = 64;
-        const grad = mc.createRadialGradient(cx + 16, cy - 12, 4, cx, cy, r);
-        grad.addColorStop(0, '#fff9e6');
-        grad.addColorStop(0.58, '#ffcc66');
-        grad.addColorStop(1, '#d88824');
-        mc.fillStyle = grad;
-        mc.beginPath();
-        mc.arc(cx, cy, r, 0, Math.PI * 2);
-        mc.fill();
-
-        mc.globalCompositeOperation = 'destination-out';
-        mc.beginPath();
-        mc.arc(cx - 24, cy - 18, r * 0.86, 0, Math.PI * 2);
-        mc.fill();
-        mc.globalCompositeOperation = 'source-over';
-      } catch (e) {}
-
-      // 128x128 monoxrom kinematografik donadorlik (iPhone color banding'ga qarshi)
-      let grainPattern = null;
-      try {
-        const grainTile = document.createElement('canvas');
-        grainTile.width = 128;
-        grainTile.height = 128;
-        const gCtx = grainTile.getContext('2d');
-        const imgData = gCtx.createImageData(128, 128);
-        const data = imgData.data;
-        const grng = mulberry32(448811);
-        for (let i = 0; i < data.length; i += 4) {
-          const val = Math.floor(grng() * 255);
-          data[i] = val;
-          data[i + 1] = val;
-          data[i + 2] = val;
-          data[i + 3] = 255;
-        }
-        gCtx.putImageData(imgData, 0, 0);
-        grainPattern = mainCtx.createPattern(grainTile, 'repeat');
-      } catch (e) {
-        grainPattern = null;
+      var rainDrops = [];
+      for (var r = 0; r < 68; r++) {
+        rainDrops.push({
+          x: 220 + rng() * 640,
+          y: 540 + rng() * 580,
+          len: 28 + rng() * 44,
+          speed: 380 + rng() * 220,
+          alpha: 0.14 + rng() * 0.22
+        });
       }
 
-      // =========================================================================
-      // PROSEDURAL YULDUZLAR, ZARRACHALAR, BARGLAR, YOMG'IR VA DUO NURLARI
-      // =========================================================================
-      const rng = mulberry32(20261202);
+      var glassDrops = [];
+      for (var g = 0; g < 18; g++) {
+        glassDrops.push({
+          x: 245 + rng() * 590,
+          y: 580 + rng() * 490,
+          r: 2.2 + rng() * 3.0,
+          speed: 14 + rng() * 24
+        });
+      }
 
-      const STARS = Array.from({ length: 155 }, () => ({
-        x: rng() * W,
-        y: 22 + rng() * 1160,
-        r: 0.9 + rng() * 2.3,
-        cross: rng() > 0.85,
-        phase: rng() * Math.PI * 2,
-        speed: 0.9 + rng() * 2.1,
-        warm: rng() > 0.35,
-      }));
+      var bookMotes = [];
+      for (var bm = 0; bm < 32; bm++) {
+        bookMotes.push({
+          x: 420 + rng() * 240,
+          y: 860 + rng() * 255,
+          r: 1.8 + rng() * 3.2,
+          speed: 18 + rng() * 28,
+          phase: rng() * Math.PI * 2
+        });
+      }
 
-      const DUST_PARTICLES = Array.from({ length: 96 }, () => ({
-        x0: rng() * W,
-        y0: rng() * H,
-        r: 1.4 + rng() * 3.8,
-        vx: (rng() - 0.5) * 24,
-        vy: -18 - rng() * 44,
-        sway: 14 + rng() * 28,
-        phase: rng() * Math.PI * 2,
-        alpha: 0.24 + rng() * 0.62,
-      }));
+      var prayerSparks = [];
+      for (var ps = 0; ps < 48; ps++) {
+        prayerSparks.push({
+          x: 340 + rng() * 400,
+          y: 560 + rng() * 760,
+          r: 1.6 + rng() * 3.4,
+          speed: 32 + rng() * 56,
+          phase: rng() * Math.PI * 2
+        });
+      }
 
-      const AUTUMN_LEAVES = Array.from({ length: 36 }, () => ({
-        x0: rng() * (W + 300),
-        y0: 160 + rng() * 1400,
-        size: 8.5 + rng() * 11.0,
-        vx: -55 - rng() * 85,
-        vy: 22 + rng() * 46,
-        rotSpeed: (rng() - 0.5) * 3.8,
-        phase: rng() * Math.PI * 2,
-        hue: 30 + rng() * 16,
-      }));
+      var cityBokeh = [];
+      for (var cb = 0; cb < 28; cb++) {
+        cityBokeh.push({
+          x: rng() * W,
+          y: 1120 + rng() * 250,
+          r: 4 + rng() * 14,
+          alpha: 0.08 + rng() * 0.18,
+          phase: rng() * Math.PI * 2
+        });
+      }
 
-      const WINDOW_RAIN = Array.from({ length: 85 }, () => ({
-        x: rng() * 460,
-        y0: rng() * 640,
-        len: 36 + rng() * 62,
-        speed: 520 + rng() * 320,
-        alpha: 0.16 + rng() * 0.32,
-      }));
+      // Subtitles synced to 20.566s audio
+      var subtitles = [
+        { start: 0.55, end: 2.85, lines: ["Sizga qanday farzand bo‘ldim", "bilmadim-u,"] },
+        { start: 2.85, end: 5.32, lines: ["lekin siz dunyodagi", "eng yaxshi onasiz."] },
+        { start: 5.58, end: 7.95, lines: ["Birovning onasiga qarab men,"] },
+        { start: 7.95, end: 10.42, lines: ["qaniydi shu ayol meni onam", "bo‘lsa demadim."] },
+        { start: 10.72, end: 13.25, lines: ["Allohim sizni jannati", "bilan siylasin."] },
+        { start: 13.25, end: 14.62, lines: ["Amin."] },
+        { start: 15.10, end: 18.60, lines: ["Ummī..."], italic: true }
+      ];
 
-      const PRAYER_MOTES = Array.from({ length: 68 }, () => ({
-        spread: (rng() - 0.5) * 210,
-        speed: 130 + rng() * 220,
-        offset: rng(),
-        r: 1.8 + rng() * 4.4,
-        sway: 16 + rng() * 34,
-        phase: rng() * Math.PI * 2,
-      }));
+      // ============================================================
+      // UNIFIED SILHOUETTE RENDERER (Zero joint artifacts)
+      // ============================================================
+      function renderUnifiedSilhouette(drawFn, rimDx, rimDy, rimColor, rimAlpha, fillColor) {
+        silCtx.clearRect(0, 0, W, H);
+        silCtx.save();
+        silCtx.fillStyle = '#000000';
+        drawFn(silCtx);
+        silCtx.restore();
 
-      const GRASS_BLADES = Array.from({ length: 74 }, (_, i) => ({
-        x: (i / 73) * (W + 80) - 40,
-        h: 22 + rng() * 54,
-        lean: (rng() - 0.45) * 18,
-        width: 2.0 + rng() * 2.2,
-        phase: rng() * Math.PI * 2,
-      }));
+        // Build offset warm golden rim glow strictly around outer boundary
+        rimCtx.clearRect(0, 0, W, H);
+        rimCtx.save();
+        rimCtx.drawImage(silCanvas, rimDx, rimDy);
+        rimCtx.globalCompositeOperation = 'source-in';
+        rimCtx.fillStyle = rimColor || '#f7cf86';
+        rimCtx.fillRect(0, 0, W, H);
+        rimCtx.globalCompositeOperation = 'destination-out';
+        rimCtx.drawImage(silCanvas, 0, 0);
+        rimCtx.restore();
 
-      // =========================================================================
-      // UMUMIY ATMOSFERA, CHIROQ VA SOF SILUET CHIZISH FUNKSIYALARI
-      // =========================================================================
-      function drawNightSky(ctx, t, warmth) {
-        const sky = ctx.createLinearGradient(0, 0, 0, H);
-        sky.addColorStop(0, '#030712');
-        sky.addColorStop(0.52, '#0a1830');
-        sky.addColorStop(1, '#122645');
-        ctx.fillStyle = sky;
+        ctx.save();
+        ctx.globalAlpha = rimAlpha != null ? rimAlpha : 0.88;
+        ctx.shadowColor = rimColor || '#f7cf86';
+        ctx.shadowBlur = 14;
+        ctx.drawImage(rimCanvas, 0, 0);
+        ctx.shadowBlur = 0;
+        ctx.drawImage(rimCanvas, 0, 0);
+        ctx.restore();
+
+        // Fill silhouette cleanly with deep midnight dark
+        rimCtx.clearRect(0, 0, W, H);
+        rimCtx.save();
+        rimCtx.drawImage(silCanvas, 0, 0);
+        rimCtx.globalCompositeOperation = 'source-in';
+        rimCtx.fillStyle = fillColor || '#050812';
+        rimCtx.fillRect(0, 0, W, H);
+        rimCtx.restore();
+
+        ctx.drawImage(rimCanvas, 0, 0);
+      }
+
+      // ============================================================
+      // CONTINUOUS BEZIER ARM BUILDER (No separate elbow circles!)
+      // ============================================================
+      function drawContinuousBezierArm(c, sx, sy, ex, ey, wx, wy, rShoulder, rElbow, rWrist) {
+        var v1x = ex - sx, v1y = ey - sy;
+        var l1 = Math.hypot(v1x, v1y) || 1;
+        var n1x = -v1y / l1, n1y = v1x / l1;
+
+        var v2x = wx - ex, v2y = wy - ey;
+        var l2 = Math.hypot(v2x, v2y) || 1;
+        var n2x = -v2y / l2, n2y = v2x / l2;
+
+        var enx = n1x + n2x, eny = n1y + n2y;
+        var enl = Math.hypot(enx, eny) || 1;
+        enx /= enl;
+        eny /= enl;
+
+        var sTopX = sx + n1x * rShoulder, sTopY = sy + n1y * rShoulder;
+        var sBotX = sx - n1x * rShoulder, sBotY = sy - n1y * rShoulder;
+
+        var eTopX = ex + enx * rElbow, eTopY = ey + eny * rElbow;
+        var eBotX = ex - enx * rElbow, eBotY = ey - eny * rElbow;
+
+        var wTopX = wx + n2x * rWrist, wTopY = wy + n2y * rWrist;
+        var wBotX = wx - n2x * rWrist, wBotY = wy - n2y * rWrist;
+
+        c.beginPath();
+        c.moveTo(sTopX, sTopY);
+        c.quadraticCurveTo(
+          (sTopX + eTopX) * 0.5 + n1x * 2,
+          (sTopY + eTopY) * 0.5 + n1y * 2,
+          eTopX, eTopY
+        );
+        c.quadraticCurveTo(
+          (eTopX + wTopX) * 0.5 + n2x * 1.5,
+          (eTopY + wTopY) * 0.5 + n2y * 1.5,
+          wTopX, wTopY
+        );
+        c.quadraticCurveTo(
+          wx + (v2x / l2) * (rWrist * 1.15),
+          wy + (v2y / l2) * (rWrist * 1.15),
+          wBotX, wBotY
+        );
+        c.quadraticCurveTo(
+          (wBotX + eBotX) * 0.5 - n2x * 1.5,
+          (wBotY + eBotY) * 0.5 - n2y * 1.5,
+          eBotX, eBotY
+        );
+        c.quadraticCurveTo(
+          (eBotX + sBotX) * 0.5 - n1x * 2,
+          (eBotY + sBotY) * 0.5 - n1y * 2,
+          sBotX, sBotY
+        );
+        c.closePath();
+        c.fill();
+      }
+
+      // ============================================================
+      // NATURAL PROFILE HEAD BUILDERS
+      // ============================================================
+      function drawMotherHeadProfile(c, cx, cy, scale, facingRight) {
+        c.save();
+        c.translate(cx, cy);
+        c.scale(facingRight ? scale : -scale, scale);
+
+        // Soft traditional Uzbek headscarf (ro'mol) + mature rear bun (turmak)
+        c.beginPath();
+        c.moveTo(-18, -42);
+        c.bezierCurveTo(6, -50, 32, -38, 34, -14); // forehead
+        c.bezierCurveTo(36, -6, 40, -1, 41, 3);    // nose bridge & tip
+        c.bezierCurveTo(37, 6, 35, 8, 37, 13);     // upper lip
+        c.bezierCurveTo(35, 17, 36, 20, 33, 25);   // lower lip
+        c.bezierCurveTo(30, 34, 21, 38, 12, 38);   // gentle chin
+        c.bezierCurveTo(10, 50, 12, 62, 18, 72);   // front scarf wrap down neck
+        c.bezierCurveTo(-4, 78, -32, 74, -44, 60); // draped scarf over shoulders
+        c.bezierCurveTo(-50, 36, -54, 16, -55, -2);// rear headscarf drape
+        c.bezierCurveTo(-60, -16, -56, -34, -42, -38); // rear turmak bun volume
+        c.bezierCurveTo(-35, -44, -27, -43, -18, -42);
+        c.closePath();
+        c.fill();
+
+        c.restore();
+      }
+
+      function drawManHeadProfile(c, cx, cy, scale, facingRight, tiltRad) {
+        c.save();
+        c.translate(cx, cy);
+        if (tiltRad) c.rotate(tiltRad);
+        c.scale(facingRight ? scale : -scale, scale);
+
+        c.beginPath();
+        c.moveTo(-22, -40);
+        c.bezierCurveTo(-6, -52, 24, -48, 33, -24); // hair top & brow
+        c.bezierCurveTo(36, -15, 34, -10, 36, -5);  // forehead
+        c.bezierCurveTo(40, 1, 43, 5, 42, 8);       // nose
+        c.bezierCurveTo(37, 10, 36, 13, 38, 16);    // upper lip
+        c.bezierCurveTo(35, 20, 37, 23, 34, 28);    // lower lip
+        c.bezierCurveTo(32, 36, 23, 41, 12, 41);    // jawline/chin
+        c.bezierCurveTo(8, 52, 9, 64, 14, 72);      // front neck
+        c.lineTo(-16, 72);                          // back neck
+        c.bezierCurveTo(-18, 54, -20, 40, -26, 26);
+        c.bezierCurveTo(-38, 10, -40, -24, -22, -40);
+        c.closePath();
+        c.fill();
+
+        c.restore();
+      }
+
+      function drawChildHeadProfile(c, cx, cy, scale, facingRight, tiltRad) {
+        c.save();
+        c.translate(cx, cy);
+        if (tiltRad) c.rotate(tiltRad);
+        c.scale(facingRight ? scale : -scale, scale);
+
+        c.beginPath();
+        c.moveTo(-20, -34);
+        c.bezierCurveTo(-2, -46, 26, -42, 32, -18); // soft rounded child hair & brow
+        c.bezierCurveTo(34, -10, 33, -6, 35, -2);
+        c.bezierCurveTo(39, 2, 40, 6, 38, 9);       // small nose
+        c.bezierCurveTo(34, 11, 34, 14, 35, 17);    // lips
+        c.bezierCurveTo(33, 21, 34, 24, 30, 29);    // soft round chin
+        c.bezierCurveTo(25, 35, 16, 37, 10, 37);
+        c.bezierCurveTo(9, 46, 11, 56, 15, 64);     // natural child neck
+        c.lineTo(-14, 64);
+        c.bezierCurveTo(-15, 50, -17, 38, -23, 26);
+        c.bezierCurveTo(-35, 12, -36, -18, -20, -34);
+        c.closePath();
+        c.fill();
+
+        c.restore();
+      }
+
+      // ============================================================
+      // SHARED SKY, MOON, STARS & WATERMARK
+      // ============================================================
+      function drawNightSky(t, panY, warmHorizonAlpha) {
+        var skyGrad = ctx.createLinearGradient(0, 0, 0, H);
+        skyGrad.addColorStop(0, '#040814');
+        skyGrad.addColorStop(0.45, '#091429');
+        skyGrad.addColorStop(0.78, '#13223b');
+        skyGrad.addColorStop(1, '#080e1c');
+        ctx.fillStyle = skyGrad;
         ctx.fillRect(0, 0, W, H);
 
-        if (warmth > 0) {
-          const glow = ctx.createRadialGradient(W * 0.5, H * 0.72, 40, W * 0.5, H * 0.72, 860);
-          glow.addColorStop(0, 'rgba(255, 157, 59, ' + (0.16 * warmth).toFixed(3) + ')');
-          glow.addColorStop(0.55, 'rgba(255, 204, 102, ' + (0.06 * warmth).toFixed(3) + ')');
-          glow.addColorStop(1, 'rgba(255, 157, 59, 0)');
-          ctx.fillStyle = glow;
+        if (warmHorizonAlpha > 0) {
+          var hGrad = ctx.createRadialGradient(W * 0.5, H * 0.78 + panY, 40, W * 0.5, H * 0.78 + panY, 720);
+          hGrad.addColorStop(0, 'rgba(232, 166, 76, ' + (0.28 * warmHorizonAlpha) + ')');
+          hGrad.addColorStop(0.55, 'rgba(180, 112, 46, ' + (0.10 * warmHorizonAlpha) + ')');
+          hGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = hGrad;
           ctx.fillRect(0, 0, W, H);
         }
 
-        for (let i = 0; i < STARS.length; i++) {
-          const s = STARS[i];
-          const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
-          ctx.fillStyle = s.warm
-            ? 'rgba(255, 234, 194, ' + (tw * 0.88).toFixed(3) + ')'
-            : 'rgba(204, 224, 255, ' + (tw * 0.74).toFixed(3) + ')';
+        // Stars
+        for (var i = 0; i < stars.length; i++) {
+          var s = stars[i];
+          var sy = s.y + panY * 0.35;
+          if (sy < -20 || sy > H * 0.8) continue;
+          var tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
+          ctx.fillStyle = 'rgba(252, 236, 198, ' + (0.72 * tw) + ')';
           ctx.beginPath();
-          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.arc(s.x, sy, s.r, 0, Math.PI * 2);
           ctx.fill();
 
-          if (s.cross && tw > 0.65) {
-            ctx.strokeStyle = 'rgba(255, 232, 184, ' + (tw * 0.45).toFixed(3) + ')';
+          if (s.cross && tw > 0.7) {
+            ctx.strokeStyle = 'rgba(252, 236, 198, ' + (0.42 * tw) + ')';
             ctx.lineWidth = 1.2;
-            const arm = s.r * 3.8;
             ctx.beginPath();
-            ctx.moveTo(s.x - arm, s.y);
-            ctx.lineTo(s.x + arm, s.y);
-            ctx.moveTo(s.x, s.y - arm);
-            ctx.lineTo(s.x, s.y + arm);
+            ctx.moveTo(s.x - s.r * 3.2, sy);
+            ctx.lineTo(s.x + s.r * 3.2, sy);
+            ctx.moveTo(s.x, sy - s.r * 3.2);
+            ctx.lineTo(s.x, sy + s.r * 3.2);
             ctx.stroke();
           }
         }
       }
 
-      function drawCrescentMoon(ctx, cx, cy, scale, alpha) {
+      function drawCrescentMoon(cx, cy, r, glowAlpha) {
         ctx.save();
-        ctx.globalAlpha = clamp(alpha, 0, 1);
-        const halo = ctx.createRadialGradient(cx, cy, 12 * scale, cx, cy, 180 * scale);
-        halo.addColorStop(0, 'rgba(255, 214, 128, 0.36)');
-        halo.addColorStop(0.5, 'rgba(255, 157, 59, 0.12)');
-        halo.addColorStop(1, 'rgba(255, 157, 59, 0)');
-        ctx.fillStyle = halo;
+        var glow = ctx.createRadialGradient(cx, cy, r * 0.4, cx, cy, r * 3.2);
+        glow.addColorStop(0, 'rgba(250, 214, 138, ' + (0.28 * glowAlpha) + ')');
+        glow.addColorStop(0.5, 'rgba(232, 180, 96, ' + (0.09 * glowAlpha) + ')');
+        glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = glow;
         ctx.beginPath();
-        ctx.arc(cx, cy, 180 * scale, 0, Math.PI * 2);
+        ctx.arc(cx, cy, r * 3.2, 0, Math.PI * 2);
         ctx.fill();
 
-        const sz = 240 * scale;
-        ctx.drawImage(moonSprite, cx - sz * 0.5, cy - sz * 0.5, sz, sz);
+        // Draw crescent on temp offscreen or clip
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fillStyle = '#fae1a4';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(cx - r * 0.36, cy - r * 0.14, r * 0.88, 0, Math.PI * 2);
+        ctx.fillStyle = '#060c1b';
+        ctx.fill();
         ctx.restore();
       }
 
-      function drawVintageStreetlamp(ctx, x, groundY, height, t, glowScale) {
-        const topY = groundY - height;
-        const flicker = 0.94 + 0.06 * Math.sin(t * 3.2) * Math.cos(t * 1.7);
-        const gMul = (glowScale || 1) * flicker;
+      function drawFallingLeaves(t, alpha, panY) {
+        ctx.save();
+        for (var i = 0; i < leaves.length; i++) {
+          var lf = leaves[i];
+          var lx = ((lf.x + lf.vx * t + Math.sin(t * 1.4 + lf.sway) * 24) % (W + 120) + (W + 120)) % (W + 120) - 60;
+          var ly = ((lf.y + lf.vy * t) % 1080) + 380 + panY;
+          var rot = lf.rot + lf.rotSpeed * t;
 
-        const outer = ctx.createRadialGradient(x, topY + 26, 12, x, topY + 26, 470 * gMul);
-        outer.addColorStop(0, 'rgba(255, 226, 150, 0.54)');
-        outer.addColorStop(0.26, 'rgba(255, 157, 59, 0.24)');
-        outer.addColorStop(0.62, 'rgba(255, 157, 59, 0.06)');
-        outer.addColorStop(1, 'rgba(255, 157, 59, 0)');
-        ctx.fillStyle = outer;
-        ctx.beginPath();
-        ctx.arc(x, topY + 26, 470 * gMul, 0, Math.PI * 2);
-        ctx.fill();
+          ctx.save();
+          ctx.translate(lx, ly);
+          ctx.rotate(rot);
+          ctx.fillStyle = 'rgba(235, 178, 86, ' + (0.58 * alpha) + ')';
+          ctx.beginPath();
+          ctx.moveTo(-lf.size, 0);
+          ctx.quadraticCurveTo(0, -lf.size * 0.55, lf.size, 0);
+          ctx.quadraticCurveTo(0, lf.size * 0.55, -lf.size, 0);
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.restore();
+      }
 
-        const cone = ctx.createLinearGradient(x, topY + 36, x, groundY + 20);
-        cone.addColorStop(0, 'rgba(255, 218, 138, 0.28)');
-        cone.addColorStop(0.7, 'rgba(255, 157, 59, 0.07)');
-        cone.addColorStop(1, 'rgba(255, 157, 59, 0)');
+      function drawOrnateLamp(x, groundY, topY, t) {
+        ctx.save();
+        var flicker = 0.94 + 0.06 * Math.sin(t * 3.1);
+
+        // Warm light cone
+        var cone = ctx.createRadialGradient(x - 10, topY + 28, 12, x - 35, topY + 260, 560);
+        cone.addColorStop(0, 'rgba(255, 224, 152, ' + (0.62 * flicker) + ')');
+        cone.addColorStop(0.28, 'rgba(240, 176, 82, ' + (0.28 * flicker) + ')');
+        cone.addColorStop(0.7, 'rgba(204, 126, 44, ' + (0.08 * flicker) + ')');
+        cone.addColorStop(1, 'rgba(0, 0, 0, 0)');
         ctx.fillStyle = cone;
         ctx.beginPath();
-        ctx.moveTo(x - 28, topY + 38);
-        ctx.lineTo(x + 28, topY + 38);
-        ctx.lineTo(x + 290, groundY + 22);
-        ctx.lineTo(x - 290, groundY + 22);
+        ctx.arc(x - 10, topY + 120, 560, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Pole
+        ctx.fillStyle = '#060a14';
+        ctx.beginPath();
+        ctx.moveTo(x - 14, groundY + 10);
+        ctx.lineTo(x - 9, groundY - 60);
+        ctx.lineTo(x - 6, topY + 70);
+        ctx.lineTo(x + 6, topY + 70);
+        ctx.lineTo(x + 9, groundY - 60);
+        ctx.lineTo(x + 14, groundY + 10);
         ctx.closePath();
         ctx.fill();
 
-        // Ustun
-        ctx.fillStyle = SILHOUETTE;
-        ctx.beginPath();
-        ctx.moveTo(x - 14, groundY + 14);
-        ctx.lineTo(x - 8, topY + 72);
-        ctx.lineTo(x + 8, topY + 72);
-        ctx.lineTo(x + 14, groundY + 14);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillRect(x - 24, groundY - 42, 48, 56);
+        // Decorative collar
+        ctx.fillRect(x - 16, topY + 66, 32, 10);
 
-        // Chiroq shishasi
-        const glassGrad = ctx.createRadialGradient(x, topY + 28, 4, x, topY + 28, 38);
-        glassGrad.addColorStop(0, '#fffdf2');
-        glassGrad.addColorStop(0.5, '#ffcc66');
-        glassGrad.addColorStop(1, '#e88b22');
-        ctx.fillStyle = glassGrad;
+        // Lantern housing
         ctx.beginPath();
-        ctx.moveTo(x - 26, topY + 6);
-        ctx.lineTo(x + 26, topY + 6);
-        ctx.lineTo(x + 19, topY + 58);
-        ctx.lineTo(x - 19, topY + 58);
+        ctx.moveTo(x - 28, topY + 14);
+        ctx.lineTo(x + 28, topY + 14);
+        ctx.lineTo(x + 18, topY + 66);
+        ctx.lineTo(x - 18, topY + 66);
         ctx.closePath();
+        ctx.fillStyle = '#ffdf9a';
         ctx.fill();
 
-        // Qalpoqcha va qovurg'alar
-        ctx.fillStyle = SILHOUETTE;
+        // Lantern metal frame & roof
+        ctx.strokeStyle = '#060a14';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
         ctx.beginPath();
-        ctx.moveTo(x - 36, topY + 8);
-        ctx.quadraticCurveTo(x, topY - 22, x + 36, topY + 8);
+        ctx.moveTo(x - 36, topY + 14);
+        ctx.quadraticCurveTo(x, topY - 22, x + 36, topY + 14);
         ctx.closePath();
+        ctx.fillStyle = '#060a14';
         ctx.fill();
+
+        // Finial
         ctx.beginPath();
         ctx.arc(x, topY - 12, 6, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillRect(x - 24, topY + 58, 48, 12);
-        ctx.strokeStyle = SILHOUETTE;
-        ctx.lineWidth = 3.5;
+
+        // Bright core
+        var core = ctx.createRadialGradient(x, topY + 40, 2, x, topY + 40, 36);
+        core.addColorStop(0, 'rgba(255, 252, 232, 0.95)');
+        core.addColorStop(1, 'rgba(255, 210, 120, 0)');
+        ctx.fillStyle = core;
         ctx.beginPath();
-        ctx.moveTo(x - 26, topY + 6);
-        ctx.lineTo(x - 19, topY + 58);
-        ctx.moveTo(x + 26, topY + 6);
-        ctx.lineTo(x + 19, topY + 58);
-        ctx.moveTo(x, topY + 6);
-        ctx.lineTo(x, topY + 58);
-        ctx.stroke();
+        ctx.arc(x, topY + 40, 36, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
       }
 
-      function drawLuminousDust(ctx, t, alphaMul, speedMul, count) {
-        const n = Math.min(count || DUST_PARTICLES.length, DUST_PARTICLES.length);
-        const sp = speedMul || 1;
-        for (let i = 0; i < n; i++) {
-          const p = DUST_PARTICLES[i];
-          const x = ((p.x0 + p.vx * t * sp + Math.sin(t * 0.9 + p.phase) * p.sway) % (W + 80) + (W + 80)) % (W + 80) - 40;
-          const y = ((p.y0 + p.vy * t * sp) % (H + 80) + (H + 80)) % (H + 80) - 40;
-          const pulse = 0.5 + 0.5 * Math.sin(t * 2.1 + p.phase);
-          const a = p.alpha * pulse * alphaMul;
+      function drawHillAndGrass(groundY) {
+        ctx.save();
+        ctx.fillStyle = '#04070f';
+        ctx.beginPath();
+        ctx.moveTo(0, H);
+        ctx.lineTo(0, groundY + 12);
+        ctx.quadraticCurveTo(W * 0.5, groundY - 26, W, groundY + 14);
+        ctx.lineTo(W, H);
+        ctx.closePath();
+        ctx.fill();
 
-          const glow = ctx.createRadialGradient(x, y, 0.5, x, y, p.r * 3.4);
-          glow.addColorStop(0, 'rgba(255, 224, 152, ' + a.toFixed(3) + ')');
-          glow.addColorStop(0.45, 'rgba(255, 157, 59, ' + (a * 0.35).toFixed(3) + ')');
-          glow.addColorStop(1, 'rgba(255, 157, 59, 0)');
-          ctx.fillStyle = glow;
+        // Subtle silhouette grass blades
+        ctx.strokeStyle = '#04070f';
+        ctx.lineWidth = 3;
+        for (var x = 18; x < W; x += 26) {
+          var curveY = groundY + 12 - Math.sin((x / W) * Math.PI) * 24;
+          var h = 14 + ((x * 37) % 24);
+          var lean = ((x * 13) % 14) - 7;
           ctx.beginPath();
-          ctx.arc(x, y, p.r * 3.4, 0, Math.PI * 2);
+          ctx.moveTo(x, curveY + 6);
+          ctx.quadraticCurveTo(x + lean * 0.5, curveY - h * 0.5, x + lean, curveY - h);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawWatermark(t) {
+        // Subtle persistent brand mark in top safe zone; glows prominently in finale
+        var finaleBoost = smoothstep(16.8, 18.6, t);
+        var fadeEnd = 1 - smoothstep(19.6, 20.5, t);
+        var baseAlpha = (0.34 + 0.58 * finaleBoost) * fadeEnd;
+
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        // Top persistent safe-zone signature
+        ctx.font = '500 28px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.fillStyle = 'rgba(248, 222, 168, ' + (0.38 * (1 - finaleBoost * 0.85) * fadeEnd) + ')';
+        ctx.fillText('@sadi.vsn', W * 0.5, 218);
+
+        // Finale prominent signature under moon
+        if (finaleBoost > 0.01) {
+          var yPos = lerp(770, 740, finaleBoost);
+          ctx.font = 'italic 44px Georgia, "Times New Roman", serif';
+          ctx.shadowColor = 'rgba(247, 207, 134, 0.55)';
+          ctx.shadowBlur = 18;
+          ctx.fillStyle = 'rgba(252, 232, 186, ' + (baseAlpha) + ')';
+          ctx.fillText('@sadi.vsn', W * 0.5, yPos);
+
+          ctx.shadowBlur = 0;
+          ctx.strokeStyle = 'rgba(247, 207, 134, ' + (0.45 * finaleBoost * fadeEnd) + ')';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(W * 0.5 - 74 * finaleBoost, yPos + 34);
+          ctx.lineTo(W * 0.5 + 74 * finaleBoost, yPos + 34);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawSubtitles(t) {
+        var active = null;
+        for (var i = 0; i < subtitles.length; i++) {
+          if (t >= subtitles[i].start && t <= subtitles[i].end) {
+            active = subtitles[i];
+            break;
+          }
+        }
+        if (!active) return;
+
+        var fadeIn = smoothstep(active.start, active.start + 0.25, t);
+        var fadeOut = 1 - smoothstep(active.end - 0.25, active.end, t);
+        var alpha = Math.min(fadeIn, fadeOut);
+
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = (active.italic ? 'italic 54px ' : '44px ') + 'Georgia, "Times New Roman", serif';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.92)';
+        ctx.shadowBlur = 18;
+        ctx.shadowOffsetY = 3;
+        ctx.fillStyle = 'rgba(252, 240, 212, ' + alpha + ')';
+
+        var baseY = active.lines.length > 1 ? 1565 : 1595;
+        for (var k = 0; k < active.lines.length; k++) {
+          ctx.fillText(active.lines[k], W * 0.5, baseY + k * 60);
+        }
+        ctx.restore();
+      }
+
+      // ============================================================
+      // SCENE 1 (0.00s - 5.40s): Mother & Son under Warm Streetlamp
+      // ============================================================
+      function drawScene1(t) {
+        drawNightSky(t, 0, 0.72);
+        drawCrescentMoon(540, 128, 36, 0.9);
+
+        // Distant bokeh city lights
+        ctx.save();
+        for (var i = 0; i < cityBokeh.length; i++) {
+          var b = cityBokeh[i];
+          var pulse = 0.65 + 0.35 * Math.sin(t * 1.4 + b.phase);
+          var g = ctx.createRadialGradient(b.x, b.y, 1, b.x, b.y, b.r);
+          g.addColorStop(0, 'rgba(248, 198, 114, ' + (b.alpha * pulse) + ')');
+          g.addColorStop(1, 'rgba(248, 198, 114, 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
           ctx.fill();
         }
-      }
+        ctx.restore();
 
-      function drawAutumnLeaves(ctx, t, alphaMul) {
-        for (let i = 0; i < AUTUMN_LEAVES.length; i++) {
-          const lf = AUTUMN_LEAVES[i];
-          const x = ((lf.x0 + lf.vx * t) % (W + 300) + (W + 300)) % (W + 300) - 140;
-          const y = ((lf.y0 + lf.vy * t + Math.sin(t * 1.7 + lf.phase) * 24) % (H + 220) + (H + 220)) % (H + 220) - 100;
-          const rot = lf.phase + t * lf.rotSpeed * 0.7;
+        // Distant silhouette hills
+        ctx.fillStyle = '#081020';
+        ctx.beginPath();
+        ctx.moveTo(0, 1450);
+        ctx.quadraticCurveTo(280, 1270, 580, 1345);
+        ctx.quadraticCurveTo(860, 1280, W, 1380);
+        ctx.lineTo(W, H);
+        ctx.lineTo(0, H);
+        ctx.closePath();
+        ctx.fill();
 
+        var groundY = 1435;
+        drawOrnateLamp(875, groundY, 790, t);
+        drawFallingLeaves(t, 0.9, 0);
+
+        var breathe = Math.sin(t * 1.7) * 3;
+        var handWave = Math.sin(t * 1.3) * 4;
+
+        // Son (left, facing right, mature slender standing silhouette)
+        renderUnifiedSilhouette(function (c) {
+          var sx = 376;
+          drawManHeadProfile(c, sx + 10, 902 + breathe, 0.96, true, 0.08);
+
+          // Torso & long coat
+          c.beginPath();
+          c.moveTo(sx - 26, 974 + breathe);
+          c.quadraticCurveTo(sx + 10, 962 + breathe, sx + 34, 982 + breathe);
+          c.bezierCurveTo(sx + 48, 1055, sx + 44, 1145, sx + 52, 1252);
+          c.lineTo(sx - 46, 1260);
+          c.bezierCurveTo(sx - 44, 1150, sx - 44, 1050, sx - 26, 974 + breathe);
+          c.closePath();
+          c.fill();
+
+          // Complete legs & shoes standing on hill
+          c.beginPath();
+          c.moveTo(sx - 30, 1252);
+          c.lineTo(sx - 36, groundY - 4);
+          c.lineTo(sx - 8, groundY - 4);
+          c.lineTo(sx - 4, 1252);
+          c.closePath();
+          c.fill();
+
+          c.beginPath();
+          c.moveTo(sx + 6, 1250);
+          c.lineTo(sx + 14, groundY - 4);
+          c.lineTo(sx + 42, groundY - 4);
+          c.lineTo(sx + 38, 1248);
+          c.closePath();
+          c.fill();
+
+          // Shoes
+          c.beginPath();
+          c.ellipse(sx - 16, groundY - 2, 22, 9, 0, 0, Math.PI * 2);
+          c.ellipse(sx + 34, groundY - 2, 24, 9, 0, 0, Math.PI * 2);
+          c.fill();
+
+          // Son's natural-length continuous arm reaching gently to clasp mother's hand
+          drawContinuousBezierArm(
+            c,
+            sx + 16, 1002 + breathe,
+            sx + 56, 1086 + breathe * 0.6,
+            sx + 132, 1112 + handWave,
+            19, 14, 11
+          );
+
+          // Clasped hand mass
+          c.beginPath();
+          c.ellipse(sx + 146, 1112 + handWave, 16, 12, -0.1, 0, Math.PI * 2);
+          c.fill();
+        }, 4, -2, '#f8d288', 0.9, '#050812');
+
+        // Mother (right, facing left, 45-50 yoshli vazmin Uzbek mother)
+        renderUnifiedSilhouette(function (c) {
+          var mx = 648;
+          drawMotherHeadProfile(c, mx - 8, 946 + breathe * 0.8, 0.96, false);
+
+          // Mature gentle torso + kamzul + flowing long Uzbek dress
+          c.beginPath();
+          c.moveTo(mx - 30, 1020 + breathe * 0.8);
+          c.quadraticCurveTo(mx + 6, 1006 + breathe * 0.8, mx + 38, 1024 + breathe * 0.8);
+          c.bezierCurveTo(mx + 62, 1100, mx + 64, 1240, mx + 74, groundY + 4);
+          c.lineTo(mx - 62, groundY + 4);
+          c.bezierCurveTo(mx - 54, 1265, mx - 46, 1130, mx - 30, 1020 + breathe * 0.8);
+          c.closePath();
+          c.fill();
+
+          // Mother's natural-length arm reaching across to clasp son's hand
+          drawContinuousBezierArm(
+            c,
+            mx - 14, 1044 + breathe * 0.8,
+            mx - 58, 1106 + breathe * 0.5,
+            mx - 122, 1112 + handWave,
+            18, 14, 11
+          );
+        }, 4, -2, '#f8d288', 0.92, '#050812');
+
+        drawHillAndGrass(groundY);
+
+        // Top opening hook text (0.0s - 2.6s)
+        var hookAlpha = (1 - smoothstep(2.05, 2.75, t)) * smoothstep(0.0, 0.45, t);
+        if (hookAlpha > 0.01) {
           ctx.save();
-          ctx.translate(x, y);
-          ctx.rotate(rot);
-          ctx.fillStyle = 'hsla(' + lf.hue + ', 84%, 62%, ' + (0.68 * alphaMul).toFixed(3) + ')';
-          ctx.beginPath();
-          ctx.moveTo(-lf.size, 0);
-          ctx.quadraticCurveTo(0, -lf.size * 0.6, lf.size, 0);
-          ctx.quadraticCurveTo(0, lf.size * 0.6, -lf.size, 0);
-          ctx.closePath();
-          ctx.fill();
+          ctx.textAlign = 'center';
+          ctx.font = 'italic 46px Georgia, "Times New Roman", serif';
+          ctx.fillStyle = 'rgba(250, 224, 168, ' + hookAlpha + ')';
+          ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
+          ctx.shadowBlur = 16;
+          ctx.fillText('Dunyodagi eng yaxshi ona uchun...', W * 0.5, 420);
           ctx.restore();
         }
       }
 
-      function drawGrass(ctx, groundY, t, windStrength) {
-        ctx.strokeStyle = SILHOUETTE;
-        ctx.lineCap = 'round';
-        for (let i = 0; i < GRASS_BLADES.length; i++) {
-          const g = GRASS_BLADES[i];
-          const sway = Math.sin(t * (1.8 + windStrength) + g.phase) * (7 + windStrength * 10);
-          ctx.lineWidth = g.width;
-          ctx.beginPath();
-          ctx.moveTo(g.x, groundY + 18);
-          ctx.quadraticCurveTo(g.x + g.lean * 0.5 + sway * 0.4, groundY - g.h * 0.55, g.x + g.lean + sway, groundY - g.h);
-          ctx.stroke();
-        }
-      }
+      // ============================================================
+      // SCENE 2 (5.40s - 10.50s): Cozy Rainy Room — COMPLETE SEATED
+      // MOTHER (45-50) & COMPLETE SEATED CHILD READING OPEN BOOK
+      // ============================================================
+      function drawScene2(t) {
+        var localT = t - 5.4;
 
-      // Sof siluet boshi — 0% yuz detallari, nafis proporsiya va iliq rim-light
-      function drawSmoothHead(ctx, cx, cy, scale, tilt, facing, rimColor, rimSide) {
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.scale(facing, 1);
-        ctx.rotate(tilt);
-        ctx.scale(scale, scale);
-
-        ctx.fillStyle = SILHOUETTE;
-        // Bo'yin
-        ctx.beginPath();
-        ctx.moveTo(-10, 20);
-        ctx.lineTo(10, 18);
-        ctx.lineTo(13, 44);
-        ctx.lineTo(-13, 44);
-        ctx.closePath();
-        ctx.fill();
-
-        // Tabiiy bosh konturi (yuz chiziqlarisiz)
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 26, 31, -0.06, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Yumshoq soch hajmi
-        ctx.beginPath();
-        ctx.moveTo(-25, -5);
-        ctx.bezierCurveTo(-29, -27, -10, -36, 12, -31);
-        ctx.bezierCurveTo(22, -28, 26, -18, 24, -9);
-        ctx.bezierCurveTo(10, -17, -12, -15, -25, -5);
-        ctx.closePath();
-        ctx.fill();
-
-        if (rimColor) {
-          ctx.strokeStyle = rimColor;
-          ctx.lineWidth = 2.6;
-          ctx.lineCap = 'round';
-          ctx.beginPath();
-          if (rimSide === 'crown') {
-            ctx.moveTo(-22, -20);
-            ctx.bezierCurveTo(-8, -35, 12, -34, 24, -17);
-          } else if (rimSide === 'back') {
-            ctx.moveTo(-8, -31);
-            ctx.bezierCurveTo(-27, -23, -29, 4, -19, 22);
-          } else {
-            ctx.moveTo(8, -30);
-            ctx.bezierCurveTo(25, -21, 28, 4, 17, 24);
-          }
-          ctx.stroke();
-        }
-        ctx.restore();
-      }
-
-      // Ro'molli ona boshi (nafis oqimli ro'mol konturi, 0% yuz detallari)
-      function drawMotherHead(ctx, cx, cy, scale, tilt, facing, rimColor, rimSide) {
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.scale(facing, 1);
-        ctx.rotate(tilt);
-        ctx.scale(scale, scale);
-
-        ctx.fillStyle = SILHOUETTE;
-        // Ro'mol bilan o'ralgan bosh va yelkaga silliq tushuvchi ro'mol etagi
-        ctx.beginPath();
-        ctx.moveTo(18, -24);
-        ctx.bezierCurveTo(28, -10, 28, 12, 16, 26); // oldingi yumshoq kontur
-        ctx.bezierCurveTo(12, 34, 18, 46, 22, 56);  // oldingi ro'mol buklamasi
-        ctx.lineTo(-28, 60);                        // yelka usti
-        ctx.bezierCurveTo(-36, 28, -36, -6, -24, -24); // orqa ro'mol hajmi
-        ctx.bezierCurveTo(-12, -36, 8, -35, 18, -24);
-        ctx.closePath();
-        ctx.fill();
-
-        if (rimColor) {
-          ctx.strokeStyle = rimColor;
-          ctx.lineWidth = 2.6;
-          ctx.lineCap = 'round';
-          ctx.beginPath();
-          if (rimSide === 'back') {
-            ctx.moveTo(-8, -33);
-            ctx.bezierCurveTo(-28, -24, -35, 8, -29, 52);
-          } else {
-            ctx.moveTo(10, -31);
-            ctx.bezierCurveTo(26, -18, 28, 10, 16, 28);
-          }
-          ctx.stroke();
-        }
-        ctx.restore();
-      }
-
-      // Qo'l/oyoq uchun silliq torayuvchi siluet
-      function drawTaperedLimb(ctx, x1, y1, x2, y2, w1, w2) {
-        const dx = x2 - x1;
-        const dy = y2 - y1;
-        const len = Math.hypot(dx, dy) || 1;
-        const nx = -dy / len;
-        const ny = dx / len;
-        const r1 = w1 * 0.5;
-        const r2 = w2 * 0.5;
-
-        ctx.fillStyle = SILHOUETTE;
-        ctx.beginPath();
-        ctx.moveTo(x1 + nx * r1, y1 + ny * r1);
-        ctx.lineTo(x2 + nx * r2, y2 + ny * r2);
-        ctx.arc(x2, y2, r2, Math.atan2(ny, nx), Math.atan2(-ny, -nx), false);
-        ctx.lineTo(x1 - nx * r1, y1 - ny * r1);
-        ctx.arc(x1, y1, r1, Math.atan2(-ny, -nx), Math.atan2(ny, nx), false);
-        ctx.closePath();
-        ctx.fill();
-      }
-
-      // Poetik serif matn
-      function drawSerifText(ctx, lines, cx, cy, lineHeight, fontSize, alpha, opts) {
-        if (alpha <= 0.01) return;
-        const o = opts || {};
-        ctx.save();
-        ctx.globalAlpha = clamp(alpha, 0, 1);
-        ctx.font = (o.italic ? 'italic ' : '') + (o.weight || '600') + ' ' + fontSize + 'px "Cormorant Garamond", "Playfair Display", Georgia, serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.shadowColor = o.glowColor || 'rgba(255, 157, 59, 0.42)';
-        ctx.shadowBlur = o.glowBlur !== undefined ? o.glowBlur : 18;
-        ctx.fillStyle = o.color || '#faebd0';
-
-        const startY = cy - ((lines.length - 1) * lineHeight) * 0.5;
-        for (let i = 0; i < lines.length; i++) {
-          ctx.fillText(lines[i], cx, startY + i * lineHeight);
-        }
-        ctx.restore();
-      }
-
-      // =========================================================================
-      // 1-SAHNA (0.0s – 5.4s): TUNGI TEPALIK, FONAR, O'G'IL VA MEHRLI ONA
-      // =========================================================================
-      function drawScene1(ctx, t, localT) {
-        const p = clamp(localT / 5.4, 0, 1);
-
-        ctx.save();
-        const zoom = lerp(1.0, 1.035, easeInOutCubic(p));
-        ctx.translate(W * 0.5, H * 0.58);
-        ctx.scale(zoom, zoom);
-        ctx.translate(-W * 0.5, -H * 0.58);
-
-        drawNightSky(ctx, t, 0.85);
-        drawCrescentMoon(ctx, 540, 128, 0.66, 0.95);
-
-        const groundY = 1448;
-        drawVintageStreetlamp(ctx, 805, groundY - 8, 815, t, 1.15);
-
-        // Chap chekkada nozik daraxt shoxlari
-        const sway = Math.sin(t * 1.1) * 7;
-        ctx.strokeStyle = SILHOUETTE;
-        ctx.lineCap = 'round';
-        ctx.lineWidth = 13;
-        ctx.beginPath();
-        ctx.moveTo(-20, 1140);
-        ctx.quadraticCurveTo(105, 1030 + sway, 210, 940 + sway);
-        ctx.stroke();
-        ctx.lineWidth = 6.5;
-        ctx.beginPath();
-        ctx.moveTo(80, 1060 + sway * 0.6);
-        ctx.quadraticCurveTo(145, 970 + sway, 195, 895 + sway);
-        ctx.stroke();
-
-        // Yumshoq tepalik
-        ctx.fillStyle = SILHOUETTE;
-        ctx.beginPath();
-        ctx.moveTo(-40, H + 40);
-        ctx.lineTo(-40, groundY + 18);
-        ctx.quadraticCurveTo(W * 0.48, groundY - 34, W + 40, groundY + 20);
-        ctx.lineTo(W + 40, H + 40);
-        ctx.closePath();
-        ctx.fill();
-        drawGrass(ctx, groundY - 6, t, 0.35);
-
-        // Yerga tushgan iliq fonar nuri
-        const floorGlow = ctx.createRadialGradient(780, groundY + 12, 20, 720, groundY + 12, 420);
-        floorGlow.addColorStop(0, 'rgba(255, 204, 102, 0.24)');
-        floorGlow.addColorStop(1, 'rgba(255, 204, 102, 0)');
-        ctx.fillStyle = floorGlow;
-        ctx.fillRect(280, groundY - 22, 760, 160);
-
-        const breath = Math.sin(t * 1.45) * 2.2;
-        const clothSway = Math.sin(t * 1.3) * 6;
-
-        // O'G'IL SILUETI (chaproqda, boshini ehtirom bilan biroz egib turibdi)
-        ctx.save();
-        ctx.translate(418, groundY - 12);
-        ctx.fillStyle = SILHOUETTE;
-
-        // Oyoqlar
-        drawTaperedLimb(ctx, -12, -138, -16, 4, 29, 19);
-        drawTaperedLimb(ctx, 14, -138, 18, 4, 29, 19);
-        ctx.beginPath();
-        ctx.ellipse(-8, 6, 22, 8, 0, 0, Math.PI * 2);
-        ctx.ellipse(26, 6, 22, 8, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Nafis uzun palto
-        ctx.beginPath();
-        ctx.moveTo(-26, -338 + breath);
-        ctx.bezierCurveTo(-50, -284 + breath, -58, -200, -64 + clothSway, -104);
-        ctx.quadraticCurveTo(-4, -92, 46, -110);
-        ctx.bezierCurveTo(48, -200, 44, -286, 24, -334 + breath);
-        ctx.quadraticCurveTo(0, -352 + breath, -26, -338 + breath);
-        ctx.closePath();
-        ctx.fill();
-
-        // Fonar tomondan iliq oltin rim-light
-        ctx.strokeStyle = 'rgba(255, 212, 128, 0.72)';
-        ctx.lineWidth = 2.6;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(24, -334 + breath);
-        ctx.bezierCurveTo(44, -286 + breath, 48, -200, 46, -118);
-        ctx.stroke();
-
-        // Bosh (ehtirom bilan onasi tomon biroz egilgan)
-        drawSmoothHead(ctx, 14, -378 + breath, 1.06, 0.22, 1, 'rgba(255, 212, 128, 0.78)', 'front');
-        ctx.restore();
-
-        // ONA SILUETI (o'ngroqda, oqimli uzun libos va ro'molda, o'g'lining yelkasiga mehr bilan qo'l qo'ygan)
-        ctx.save();
-        ctx.translate(546, groundY - 12);
-        ctx.fillStyle = SILHOUETTE;
-
-        // Nafis oqimli uzun ko'ylak / nimcha silueti
-        ctx.beginPath();
-        ctx.moveTo(-22, -304 + breath);
-        ctx.bezierCurveTo(-38, -250, -48, -150, -56 - clothSway * 0.6, 6);
-        ctx.quadraticCurveTo(2, 16, 60 + clothSway * 0.5, 6);
-        ctx.bezierCurveTo(56, -142, 44, -244, 24, -300 + breath);
-        ctx.quadraticCurveTo(2, -318 + breath, -22, -304 + breath);
-        ctx.closePath();
-        ctx.fill();
-
-        // Fonar tomondagi yorqin oltin rim-light
-        ctx.strokeStyle = 'rgba(255, 215, 132, 0.78)';
-        ctx.lineWidth = 2.8;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(24, -300 + breath);
-        ctx.bezierCurveTo(44, -244, 56, -142, 60 + clothSway * 0.5, -10);
-        ctx.stroke();
-
-        // O'g'lining yelkasiga mehr bilan uzatilgan qo'l
-        drawTaperedLimb(ctx, -18, -276 + breath, -68, -298 + breath, 22, 16);
-        drawTaperedLimb(ctx, -68, -298 + breath, -114, -326 + breath, 16, 12);
-
-        // Ro'molli ona boshi (o'g'liga mehr bilan qarab turibdi)
-        drawMotherHead(ctx, -6, -346 + breath, 1.04, 0.1, -1, 'rgba(255, 215, 132, 0.82)', 'back');
-        ctx.restore();
-
-        drawAutumnLeaves(ctx, t, 0.82);
-        drawLuminousDust(ctx, t, 0.88, 0.85, 86);
-
-        // Kuchli Hook matni (0.0s – 2.4s, idle holatda ham tiniq ko'rinadi)
-        if (localT <= 2.5) {
-          const hookIn = state.isPlaying ? smoothstep(0.0, 0.35, localT) : 1.0;
-          const hookOut = state.isPlaying ? 1 - smoothstep(1.85, 2.45, localT) : 1.0;
-          drawSerifText(
-            ctx,
-            ['Dunyodagi eng yaxshi', 'ona uchun...'],
-            W * 0.5,
-            515,
-            78,
-            58,
-            hookIn * hookOut,
-            {
-              italic: false,
-              weight: '600',
-              color: '#fff0cf',
-              glowColor: 'rgba(255, 157, 59, 0.55)',
-              glowBlur: 24,
-            }
-          );
-        }
-
-        ctx.restore();
-      }
-
-      // =========================================================================
-      // 2-SAHNA (5.4s – 10.5s): ILIQ XONA XOTIRASI, YOMG'IRLI DERAZA, ONA VA BOLA
-      // =========================================================================
-      function drawScene2(ctx, t, localT) {
-        const p = clamp(localT / 5.1, 0, 1);
-
-        ctx.save();
-        const zoom = lerp(1.0, 1.04, p);
-        ctx.translate(W * 0.45, H * 0.55);
-        ctx.scale(zoom, zoom);
-        ctx.translate(-W * 0.45, -H * 0.55);
-
-        // Shinam yarim-qorong'i xona devori
-        const wallGrad = ctx.createRadialGradient(420, 740, 40, 460, 880, 980);
-        wallGrad.addColorStop(0, '#3a2210');
-        wallGrad.addColorStop(0.45, '#19131d');
-        wallGrad.addColorStop(1, '#060a14');
+        // Warm dark cozy room interior
+        var wallGrad = ctx.createRadialGradient(540, 1060, 120, 540, 1020, 980);
+        wallGrad.addColorStop(0, '#4c3219');
+        wallGrad.addColorStop(0.45, '#24180e');
+        wallGrad.addColorStop(0.85, '#110d0d');
+        wallGrad.addColorStop(1, '#07080d');
         ctx.fillStyle = wallGrad;
         ctx.fillRect(0, 0, W, H);
 
-        // O'ng tarafdagi arkasimon deraza (ortida tungi osmon va mayin yomg'ir)
-        const winX = 635, winY = 470, winW = 365, winH = 590;
+        // Floor plane well above subtitles (y = 1410)
+        var floorY = 1410;
+        var floorGrad = ctx.createLinearGradient(0, floorY, 0, H);
+        floorGrad.addColorStop(0, '#120e0c');
+        floorGrad.addColorStop(0.2, '#09090d');
+        floorGrad.addColorStop(1, '#04060c');
+        ctx.fillStyle = floorGrad;
+        ctx.fillRect(0, floorY, W, H - floorY);
+
+        // Baseboard line
+        ctx.fillStyle = 'rgba(232, 180, 102, 0.14)';
+        ctx.fillRect(0, floorY - 2, W, 3);
+
+        // Large arched/tall window in background
+        var winX = 215, winY = 540, winW = 650, winH = 540;
         ctx.save();
         ctx.beginPath();
-        ctx.moveTo(winX, winY + winH);
-        ctx.lineTo(winX, winY + 170);
-        ctx.arc(winX + winW * 0.5, winY + 170, winW * 0.5, Math.PI, 0, false);
-        ctx.lineTo(winX + winW, winY + winH);
-        ctx.closePath();
+        ctx.rect(winX, winY, winW, winH);
         ctx.clip();
 
-        // Deraza ortidagi tungi osmon
-        const nightWin = ctx.createLinearGradient(0, winY, 0, winY + winH);
-        nightWin.addColorStop(0, '#040a18');
-        nightWin.addColorStop(0.6, '#0c1d3a');
-        nightWin.addColorStop(1, '#162d52');
-        ctx.fillStyle = nightWin;
+        // Night sky outside window
+        var outSky = ctx.createLinearGradient(0, winY, 0, winY + winH);
+        outSky.addColorStop(0, '#0a1528');
+        outSky.addColorStop(0.6, '#1a273c');
+        outSky.addColorStop(1, '#312c2a');
+        ctx.fillStyle = outSky;
         ctx.fillRect(winX, winY, winW, winH);
 
-        // Deraza ortidagi yulduzlar va hilol
-        for (let i = 0; i < 24; i++) {
-          const sx = winX + 20 + ((i * 67) % (winW - 40));
-          const sy = winY + 30 + ((i * 89) % (winH - 120));
-          const sa = 0.35 + 0.55 * Math.sin(t * 2.1 + i);
-          ctx.fillStyle = 'rgba(255, 236, 198, ' + sa.toFixed(3) + ')';
-          ctx.beginPath();
-          ctx.arc(sx, sy, 1.8, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        drawCrescentMoon(ctx, winX + winW * 0.66, winY + 150, 0.36, 0.88);
+        // Swaying tree branches outside
+        var sway = Math.sin(t * 1.1) * 8;
+        ctx.strokeStyle = 'rgba(6, 10, 18, 0.72)';
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.moveTo(winX + 40, winY + winH);
+        ctx.quadraticCurveTo(winX + 110, winY + 280, winX + 190 + sway, winY + 110);
+        ctx.stroke();
 
-        // Mayin qiya yomg'ir tomchilari
-        ctx.strokeStyle = 'rgba(186, 214, 255, 0.36)';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(winX + 125, winY + 250);
+        ctx.quadraticCurveTo(winX + 200, winY + 220, winX + 265 + sway, winY + 180);
+        ctx.stroke();
+
+        // Rain streaks outside
+        ctx.strokeStyle = 'rgba(215, 226, 245, 0.24)';
         ctx.lineWidth = 1.6;
-        ctx.lineCap = 'round';
-        for (let i = 0; i < WINDOW_RAIN.length; i++) {
-          const rd = WINDOW_RAIN[i];
-          const ry = winY + ((rd.y0 + t * rd.speed) % (winH + 80)) - 40;
-          const rx = winX + ((rd.x - t * rd.speed * 0.22) % (winW + 60) + (winW + 60)) % (winW + 60) - 30;
+        for (var r = 0; r < rainDrops.length; r++) {
+          var rd = rainDrops[r];
+          var ry = winY + ((rd.y - winY + localT * rd.speed) % (winH + 60)) - 30;
+          var rx = rd.x - (ry - winY) * 0.12;
           ctx.globalAlpha = rd.alpha;
           ctx.beginPath();
           ctx.moveTo(rx, ry);
-          ctx.lineTo(rx - rd.len * 0.22, ry + rd.len);
+          ctx.lineTo(rx - 8, ry + rd.len);
           ctx.stroke();
         }
         ctx.globalAlpha = 1;
+
+        // Rain droplets sliding down window glass
+        for (var g = 0; g < glassDrops.length; g++) {
+          var gd = glassDrops[g];
+          var gy = winY + ((gd.y - winY + localT * gd.speed) % winH);
+          ctx.fillStyle = 'rgba(246, 224, 178, 0.32)';
+          ctx.beginPath();
+          ctx.ellipse(gd.x, gy, gd.r * 0.75, gd.r * 1.25, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
         ctx.restore();
 
-        // Deraza ramkasi va panjarasi
-        ctx.strokeStyle = SILHOUETTE;
+        // Window frame & mullions
+        ctx.strokeStyle = '#141112';
         ctx.lineWidth = 16;
-        ctx.beginPath();
-        ctx.moveTo(winX, winY + winH);
-        ctx.lineTo(winX, winY + 170);
-        ctx.arc(winX + winW * 0.5, winY + 170, winW * 0.5, Math.PI, 0, false);
-        ctx.lineTo(winX + winW, winY + winH);
-        ctx.closePath();
-        ctx.stroke();
-        ctx.lineWidth = 8;
+        ctx.strokeRect(winX, winY, winW, winH);
+        ctx.lineWidth = 10;
         ctx.beginPath();
         ctx.moveTo(winX + winW * 0.5, winY);
         ctx.lineTo(winX + winW * 0.5, winY + winH);
-        ctx.moveTo(winX, winY + 340);
-        ctx.lineTo(winX + winW, winY + 340);
+        ctx.moveTo(winX, winY + winH * 0.52);
+        ctx.lineTo(winX + winW, winY + winH * 0.52);
         ctx.stroke();
-        ctx.fillStyle = SILHOUETTE;
-        ctx.fillRect(winX - 18, winY + winH - 4, winW + 36, 22);
+        // Sill
+        ctx.fillStyle = '#1b1512';
+        ctx.fillRect(winX - 24, winY + winH, winW + 48, 22);
 
-        // Tepadan osilgan iliq xona chirog'i (amber light beam)
-        const lampX = 395, lampY = 560;
-        ctx.strokeStyle = SILHOUETTE;
-        ctx.lineWidth = 5;
-        ctx.beginPath();
-        ctx.moveTo(lampX, 0);
-        ctx.lineTo(lampX, lampY - 26);
-        ctx.stroke();
+        // Table coordinates
+        var tableY = 1132;
 
-        const lampBeam = ctx.createLinearGradient(lampX, lampY, lampX, 1490);
-        lampBeam.addColorStop(0, 'rgba(255, 232, 168, 0.58)');
-        lampBeam.addColorStop(0.45, 'rgba(255, 178, 72, 0.24)');
-        lampBeam.addColorStop(1, 'rgba(255, 157, 59, 0)');
-        ctx.fillStyle = lampBeam;
+        // Warm table lamp on the far right of the table
+        var lampX = 955;
+        var lampGlow = ctx.createRadialGradient(lampX - 10, tableY - 125, 16, lampX - 40, tableY - 70, 420);
+        lampGlow.addColorStop(0, 'rgba(255, 224, 146, 0.58)');
+        lampGlow.addColorStop(0.4, 'rgba(235, 162, 68, 0.22)');
+        lampGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = lampGlow;
         ctx.beginPath();
-        ctx.moveTo(lampX - 42, lampY + 16);
-        ctx.lineTo(lampX + 42, lampY + 16);
-        ctx.lineTo(lampX + 420, 1490);
-        ctx.lineTo(lampX - 360, 1490);
+        ctx.arc(lampX - 40, tableY - 70, 420, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Lamp stand & shade
+        ctx.fillStyle = '#0c0d14';
+        ctx.fillRect(lampX - 24, tableY - 12, 48, 12);
+        ctx.fillRect(lampX - 7, tableY - 110, 14, 100);
+        ctx.beginPath();
+        ctx.moveTo(lampX - 42, tableY - 175);
+        ctx.lineTo(lampX + 42, tableY - 175);
+        ctx.lineTo(lampX + 58, tableY - 104);
+        ctx.lineTo(lampX - 58, tableY - 104);
+        ctx.closePath();
+        ctx.fillStyle = '#f5d28c';
+        ctx.fill();
+
+        // Wooden table (background layer before seated legs)
+        ctx.fillStyle = '#0d0c11';
+        ctx.fillRect(285, tableY, 710, 26); // tabletop
+        ctx.fillStyle = 'rgba(246, 206, 134, 0.25)';
+        ctx.fillRect(285, tableY, 710, 2.5); // subtle warm top highlight
+        ctx.fillStyle = '#0a0a10';
+        ctx.fillRect(326, tableY + 26, 20, floorY - (tableY + 26)); // left leg
+        ctx.fillRect(942, tableY + 26, 20, floorY - (tableY + 26)); // right leg
+
+        // ============================================================
+        // CHAIRS (drawn BEHIND the complete seated human silhouettes)
+        // ============================================================
+        // Mother's chair (left)
+        var mSeatY = 1236;
+        ctx.fillStyle = '#0c0e16';
+        ctx.fillRect(114, 948, 18, floorY - 948);         // back post -> floor
+        ctx.fillRect(114, mSeatY, 168, 18);                // seat plank
+        ctx.fillRect(264, mSeatY + 18, 16, floorY - (mSeatY + 18)); // front leg
+        ctx.fillStyle = 'rgba(242, 198, 124, 0.16)';
+        ctx.fillRect(114, mSeatY, 168, 2);
+
+        // Child's chair (right)
+        var cSeatY = 1246;
+        ctx.fillStyle = '#0c0e16';
+        ctx.fillRect(884, 1022, 16, floorY - 1022);        // back post -> floor
+        ctx.fillRect(760, cSeatY, 140, 16);                // seat plank
+        ctx.fillRect(764, cSeatY + 16, 15, floorY - (cSeatY + 16)); // front leg
+        ctx.fillStyle = 'rgba(242, 198, 124, 0.16)';
+        ctx.fillRect(760, cSeatY, 140, 2);
+
+        // ============================================================
+        // OPEN BOOK (Clearly separated from silhouettes, luminous pages)
+        // ============================================================
+        var bx = 542, by = tableY - 2;
+        var bookPulse = 0.92 + 0.08 * Math.sin(t * 2.2);
+
+        // Upward golden glow cone from open book
+        var bookCone = ctx.createLinearGradient(bx, by, bx, by - 290);
+        bookCone.addColorStop(0, 'rgba(255, 224, 152, ' + (0.42 * bookPulse) + ')');
+        bookCone.addColorStop(0.55, 'rgba(245, 190, 102, ' + (0.14 * bookPulse) + ')');
+        bookCone.addColorStop(1, 'rgba(245, 190, 102, 0)');
+        ctx.fillStyle = bookCone;
+        ctx.beginPath();
+        ctx.moveTo(bx - 102, by);
+        ctx.lineTo(bx + 102, by);
+        ctx.lineTo(bx + 175, by - 290);
+        ctx.lineTo(bx - 175, by - 290);
         ctx.closePath();
         ctx.fill();
 
-        // Chiroq soyaboni va yorqin markazi
-        ctx.fillStyle = '#fff3cf';
+        // Book dark cover base
+        ctx.fillStyle = '#18110c';
         ctx.beginPath();
-        ctx.arc(lampX, lampY + 16, 20, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = SILHOUETTE;
-        ctx.beginPath();
-        ctx.moveTo(lampX - 68, lampY + 18);
-        ctx.quadraticCurveTo(lampX, lampY - 42, lampX + 68, lampY + 18);
+        ctx.moveTo(bx - 110, by);
+        ctx.quadraticCurveTo(bx, by + 7, bx + 110, by);
+        ctx.lineTo(bx + 104, by - 9);
+        ctx.lineTo(bx - 104, by - 9);
         ctx.closePath();
         ctx.fill();
 
-        // Xona poli
-        const floorY = 1465;
-        ctx.fillStyle = SILHOUETTE;
-        ctx.fillRect(0, floorY, W, H - floorY);
+        // Left & right glowing arched pages
+        var pageGrad = ctx.createLinearGradient(bx - 100, by - 36, bx + 100, by);
+        pageGrad.addColorStop(0, '#e2b56e');
+        pageGrad.addColorStop(0.45, '#fff0cc');
+        pageGrad.addColorStop(0.5, '#c9974e');
+        pageGrad.addColorStop(0.55, '#fff0cc');
+        pageGrad.addColorStop(1, '#e2b56e');
+        ctx.fillStyle = pageGrad;
 
-        // O'TIRGAN ONA VA BAG'RIDAGI KICHIK BOLA SILUETI (mayin allalab tebranish)
-        const rock = Math.sin(t * 1.6) * 0.035;
-        ctx.save();
-        ctx.translate(405, floorY - 8);
-        ctx.fillStyle = SILHOUETTE;
-
-        // Kreslo / stul silueti
+        // Left page
         ctx.beginPath();
-        ctx.moveTo(-165, 10);
-        ctx.lineTo(-175, -245);
-        ctx.quadraticCurveTo(-175, -275, -145, -275);
-        ctx.lineTo(-125, -275);
-        ctx.lineTo(-115, -115);
-        ctx.lineTo(120, -115);
-        ctx.lineTo(120, 10);
-        ctx.lineTo(98, 10);
-        ctx.lineTo(98, -95);
-        ctx.lineTo(-135, -95);
-        ctx.lineTo(-135, 10);
+        ctx.moveTo(bx, by - 4);
+        ctx.quadraticCurveTo(bx - 52, by - 38, bx - 102, by - 12);
+        ctx.lineTo(bx - 98, by - 4);
+        ctx.quadraticCurveTo(bx - 48, by - 24, bx, by);
         ctx.closePath();
         ctx.fill();
 
-        // Ona va bola birgalikda mayin tebranadi
-        ctx.save();
-        ctx.translate(-30, -110);
-        ctx.rotate(rock);
-
-        // O'tirgan ona gavdasi va uzun ko'ylagi
+        // Right page
         ctx.beginPath();
-        ctx.moveTo(-54, -222);
-        ctx.bezierCurveTo(-86, -152, -88, -50, -76, 18);
-        ctx.lineTo(98, 22);
-        ctx.bezierCurveTo(106, 62, 104, 98, 92, 118);
-        ctx.lineTo(44, 118);
-        ctx.bezierCurveTo(46, 72, 42, 44, 14, 24);
-        ctx.bezierCurveTo(38, -54, 34, -158, -4, -218);
-        ctx.quadraticCurveTo(-30, -236, -54, -222);
+        ctx.moveTo(bx, by - 4);
+        ctx.quadraticCurveTo(bx + 52, by - 38, bx + 102, by - 12);
+        ctx.lineTo(bx + 98, by - 4);
+        ctx.quadraticCurveTo(bx + 48, by - 24, bx, by);
         ctx.closePath();
         ctx.fill();
 
-        // Ona boshi (bolasiga mehr bilan egilgan)
-        drawMotherHead(ctx, -16, -262, 1.12, 0.28, 1, 'rgba(255, 218, 140, 0.85)', 'front');
-
-        // Ona quchog'idagi kichik bola silueti (ko'ksiga mahkam bosilgan)
-        ctx.beginPath();
-        ctx.moveTo(22, -138);
-        ctx.bezierCurveTo(64, -146, 98, -110, 96, -56);
-        ctx.bezierCurveTo(94, -10, 56, 14, 14, 10);
-        ctx.bezierCurveTo(-6, -24, -4, -98, 22, -138);
-        ctx.closePath();
-        ctx.fill();
-        drawSmoothHead(ctx, 44, -162, 0.72, -0.22, -1, 'rgba(255, 224, 154, 0.82)', 'crown');
-
-        // Onaning bolasini mehr bilan o'rab turgan qo'li
-        drawTaperedLimb(ctx, -14, -196, 38, -114, 26, 20);
-        drawTaperedLimb(ctx, 38, -114, 96, -96, 20, 14);
-
-        // Iliq chiroqdan ona yelkasiga tushgan oltin rim-light
-        ctx.strokeStyle = 'rgba(255, 218, 140, 0.76)';
-        ctx.lineWidth = 2.8;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(-50, -220);
-        ctx.bezierCurveTo(-18, -234, 8, -206, 28, -148);
-        ctx.stroke();
-
-        ctx.restore();
-        ctx.restore();
-
-        // Chiroq nuri ichida suzuvchi iliq zarrachalar
-        drawLuminousDust(ctx, t, 0.82, 0.55, 72);
-        ctx.restore();
-      }
-
-      // =========================================================================
-      // 3-SAHNA (10.5s – 14.7s): YULDUZLI TUN, SAMIMIY DUO VA KO'TARILUVCHI NURLAR
-      // =========================================================================
-      function drawScene3(ctx, t, localT) {
-        const p = clamp(localT / 4.2, 0, 1);
-
-        ctx.save();
-        drawNightSky(ctx, t, 0.92);
-        drawCrescentMoon(ctx, 540, 132, 0.72, 0.98);
-
-        const groundY = 1460;
-
-        // Osmondan tushayotgan ilohiy mayin oltin nur ustuni
-        const beamPulse = 0.88 + 0.12 * Math.sin(t * 1.8);
-        const heavenBeam = ctx.createLinearGradient(540, 160, 540, groundY);
-        heavenBeam.addColorStop(0, 'rgba(255, 232, 174, ' + (0.28 * beamPulse).toFixed(3) + ')');
-        heavenBeam.addColorStop(0.55, 'rgba(255, 186, 86, ' + (0.14 * beamPulse).toFixed(3) + ')');
-        heavenBeam.addColorStop(1, 'rgba(255, 157, 59, 0)');
-        ctx.fillStyle = heavenBeam;
-        ctx.beginPath();
-        ctx.moveTo(410, 120);
-        ctx.lineTo(670, 120);
-        ctx.lineTo(830, groundY + 20);
-        ctx.lineTo(250, groundY + 20);
-        ctx.closePath();
-        ctx.fill();
-
-        // Yumshoq tepalik
-        ctx.fillStyle = SILHOUETTE;
-        ctx.beginPath();
-        ctx.moveTo(-40, H + 40);
-        ctx.lineTo(-40, groundY + 22);
-        ctx.quadraticCurveTo(W * 0.5, groundY - 42, W + 40, groundY + 22);
-        ctx.lineTo(W + 40, H + 40);
-        ctx.closePath();
-        ctx.fill();
-        drawGrass(ctx, groundY - 8, t, 0.25);
-
-        // DUOGA QO'L OCHGAN O'G'IL SILUETI (markazda, boshi osmonga sokin ko'tarilgan)
-        const breath = Math.sin(t * 1.4) * 2.4;
-        const handLift = smoothstep(0.0, 0.45, p) * 14;
-
-        ctx.save();
-        ctx.translate(520, groundY - 18);
-        ctx.fillStyle = SILHOUETTE;
-
-        // Oyoqlar
-        drawTaperedLimb(ctx, -14, -142, -20, 6, 30, 20);
-        drawTaperedLimb(ctx, 14, -142, 20, 6, 30, 20);
-        ctx.beginPath();
-        ctx.ellipse(-12, 8, 22, 8, 0, 0, Math.PI * 2);
-        ctx.ellipse(28, 8, 22, 8, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Uzun palto
-        ctx.beginPath();
-        ctx.moveTo(-28, -342 + breath);
-        ctx.bezierCurveTo(-54, -284 + breath, -62, -196, -68, -104);
-        ctx.quadraticCurveTo(0, -90, 50, -108);
-        ctx.bezierCurveTo(52, -198, 46, -286, 24, -338 + breath);
-        ctx.quadraticCurveTo(0, -356 + breath, -28, -342 + breath);
-        ctx.closePath();
-        ctx.fill();
-
-        // Duoga ochilgan qo'llar (nafis egri chiziq bilan oldinga va yuqoriga ko'tarilgan)
-        const elbowX = 48, elbowY = -252 + breath;
-        const palmX = 96, palmY = -292 - handLift + breath;
-        drawTaperedLimb(ctx, 16, -308 + breath, elbowX, elbowY, 24, 18);
-        drawTaperedLimb(ctx, elbowX, elbowY, palmX, palmY, 18, 12);
-        // Ochiq kaftlar silueti
-        ctx.beginPath();
-        ctx.ellipse(palmX + 10, palmY - 6, 16, 8, -0.45, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Osmonga sokin ko'tarilgan bosh (0% yuz detallari + toj rim-light)
-        drawSmoothHead(ctx, 12, -384 + breath, 1.08, -0.24, 1, 'rgba(255, 232, 178, 0.9)', 'crown');
-
-        // Kaftlar ustidagi iliq nur yog'dusi
-        const palmGlow = ctx.createRadialGradient(palmX + 12, palmY - 12, 4, palmX + 12, palmY - 12, 95);
-        palmGlow.addColorStop(0, 'rgba(255, 234, 178, 0.52)');
-        palmGlow.addColorStop(1, 'rgba(255, 157, 59, 0)');
-        ctx.fillStyle = palmGlow;
-        ctx.beginPath();
-        ctx.arc(palmX + 12, palmY - 12, 95, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Kaftlardan yulduzlar sari ko'tarilayotgan o'nlab nurli zarrachalar
-        for (let i = 0; i < PRAYER_MOTES.length; i++) {
-          const m = PRAYER_MOTES[i];
-          const life = (localT * 0.32 + m.offset) % 1;
-          const my = palmY - 16 - life * 880;
-          const mx = palmX + 10 + m.spread * Math.pow(life, 0.75) + Math.sin(t * 2.2 + m.phase) * m.sway * life;
-          const alpha = Math.sin(life * Math.PI) * 0.92;
-          const r = m.r * (1 - life * 0.35);
-
-          const g = ctx.createRadialGradient(mx, my, 0.5, mx, my, r * 3.6);
-          g.addColorStop(0, 'rgba(255, 240, 198, ' + alpha.toFixed(3) + ')');
-          g.addColorStop(0.5, 'rgba(255, 186, 86, ' + (alpha * 0.45).toFixed(3) + ')');
-          g.addColorStop(1, 'rgba(255, 157, 59, 0)');
-          ctx.fillStyle = g;
+        // Subtle rising golden motes above book
+        for (var bm = 0; bm < bookMotes.length; bm++) {
+          var m = bookMotes[bm];
+          var my = by - 14 - ((localT * m.speed + m.phase * 40) % 245);
+          var mx = m.x + Math.sin(t * 1.6 + m.phase) * 14;
+          var ma = smoothstep(by - 260, by - 190, my) * (1 - smoothstep(by - 35, by - 10, my));
+          ctx.fillStyle = 'rgba(255, 232, 174, ' + (0.65 * ma) + ')';
           ctx.beginPath();
-          ctx.arc(mx, my, r * 3.6, 0, Math.PI * 2);
+          ctx.arc(mx, my, m.r, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        ctx.restore();
-        drawLuminousDust(ctx, t, 0.72, 0.8, 60);
-        ctx.restore();
+        // ============================================================
+        // COMPLETE SEATED MOTHER (45-50 yosh, left, facing right)
+        // Continuous head -> torso -> seated lap -> bent knees -> long dress -> shoes on floor!
+        // ============================================================
+        var mBreathe = Math.sin(t * 1.6) * 2.5;
+        renderUnifiedSilhouette(function (c) {
+          // Head with ro'mol & rear turmak
+          drawMotherHeadProfile(c, 224, 876 + mBreathe, 0.96, true);
+
+          // ONE continuous path for upper body + seated thighs/lap + knees + long draping dress
+          c.beginPath();
+          // Start back of shoulders/neck
+          c.moveTo(186, 944 + mBreathe);
+          // Front neck / chest sloping gently forward
+          c.bezierCurveTo(222, 938 + mBreathe, 250, 962 + mBreathe, 258, 1004 + mBreathe);
+          // Front torso down to seated waist
+          c.bezierCurveTo(268, 1068, 272, 1138, 266, 1184);
+          // Thighs extending forward over chair seat to knees
+          c.bezierCurveTo(298, 1186, 336, 1196, 344, 1226);
+          // Rounded knee curve & long skirt draping smoothly down to ankle
+          c.bezierCurveTo(350, 1266, 344, 1336, 336, floorY - 12);
+          // Bottom hem of long traditional dress across ankles
+          c.lineTo(222, floorY - 10);
+          // Back fold of seated dress rising back under chair edge up to hips & back
+          c.bezierCurveTo(220, 1344, 212, 1296, 206, 1252);
+          // Seated underside resting smoothly on chair seat (NO CUT!)
+          c.bezierCurveTo(176, 1252, 152, 1244, 146, 1222);
+          // Mature back curve rising smoothly to shoulders (with soft kamzul line)
+          c.bezierCurveTo(138, 1152, 148, 1022, 186, 944 + mBreathe);
+          c.closePath();
+          c.fill();
+
+          // Mother's shoes resting solidly on the floor
+          c.beginPath();
+          c.ellipse(322, floorY - 5, 24, 9, 0, 0, Math.PI * 2);
+          c.ellipse(278, floorY - 5, 22, 8.5, 0, 0, Math.PI * 2);
+          c.fill();
+
+          // Mother's natural-length arm resting gently near book edge
+          drawContinuousBezierArm(
+            c,
+            234, 982 + mBreathe,
+            290, 1072 + mBreathe * 0.6,
+            396, tableY - 8,
+            19, 14, 10.5
+          );
+          // Hand resting on table near book
+          c.beginPath();
+          c.ellipse(412, tableY - 6, 16, 8, 0.08, 0, Math.PI * 2);
+          c.fill();
+        }, 4, -2, '#f9d28a', 0.9, '#050812');
+
+        // ============================================================
+        // COMPLETE SEATED CHILD (7-8 yosh, right, facing left)
+        // Continuous head -> neck -> torso -> seated thighs -> bent knees -> BOTH lower legs & shoes!
+        // ============================================================
+        var cBreathe = Math.sin(t * 1.9 + 1.0) * 2;
+        var footSway = Math.sin(t * 1.5) * 6;
+        renderUnifiedSilhouette(function (c) {
+          // Child profile head facing left
+          drawChildHeadProfile(c, 792, 968 + cBreathe, 0.88, false, -0.06);
+
+          // Continuous torso + seated hips + thighs extending forward to knees
+          c.beginPath();
+          // Front of neck/chest
+          c.moveTo(780, 1024 + cBreathe);
+          // Natural shoulders & back
+          c.bezierCurveTo(806, 1020 + cBreathe, 836, 1034 + cBreathe, 846, 1062 + cBreathe);
+          // Back descending to chair backrest/seat
+          c.bezierCurveTo(862, 1126, 868, 1196, 858, cSeatY + 6);
+          // Bottom of hips/thighs resting solidly on chair seat (NO GAP!)
+          c.bezierCurveTo(826, cSeatY + 12, 782, cSeatY + 12, 746, cSeatY + 4);
+          // Back of knee curving down into front shin (leg 1 - slightly forward)
+          c.bezierCurveTo(732, cSeatY + 26, 720, 1326, 708 + footSway * 0.4, floorY - 18);
+          // Ankle & front of shin going back up to knee
+          c.lineTo(688 + footSway * 0.4, floorY - 18);
+          c.bezierCurveTo(698, 1318, 704, 1252, 710, 1222);
+          // Top of thigh returning to seated lap/belly
+          c.bezierCurveTo(714, 1206, 742, 1200, 774, 1200);
+          // Front torso rising cleanly to chest & neck
+          c.bezierCurveTo(768, 1144, 768, 1072, 780, 1024 + cBreathe);
+          c.closePath();
+          c.fill();
+
+          // Second leg (slightly tucked behind front leg for natural depth)
+          c.beginPath();
+          c.moveTo(754, cSeatY + 2);
+          c.bezierCurveTo(748, 1296, 746, 1344, 744 - footSway * 0.3, floorY - 14);
+          c.lineTo(724 - footSway * 0.3, floorY - 14);
+          c.bezierCurveTo(726, 1340, 728, 1292, 732, cSeatY + 2);
+          c.closePath();
+          c.fill();
+
+          // Child's shoes (both visible cleanly above floor/subtitles)
+          c.beginPath();
+          c.ellipse(692 + footSway * 0.4, floorY - 12, 20, 9, -0.08, 0, Math.PI * 2);
+          c.ellipse(728 - footSway * 0.3, floorY - 10, 19, 8.5, 0, 0, Math.PI * 2);
+          c.fill();
+
+          // Child's natural-length arm reaching toward open book
+          drawContinuousBezierArm(
+            c,
+            798, 1056 + cBreathe,
+            746, 1116 + cBreathe * 0.6,
+            668, tableY - 7,
+            15, 11.5, 9
+          );
+          // Small hand resting on table near book
+          c.beginPath();
+          c.ellipse(654, tableY - 6, 13, 7, -0.06, 0, Math.PI * 2);
+          c.fill();
+        }, -4, -2, '#f9d28a', 0.88, '#050812');
       }
 
-      // =========================================================================
-      // 4-SAHNA (14.7s – 20.566s): "Ummī..." — MEHRLI QUCHOQ VA KAMERA UZOQLASHUVI
-      // =========================================================================
-      function drawScene4(ctx, t, localT) {
-        const p = clamp(localT / 5.866, 0, 1);
+      // ============================================================
+      // SCENE 3 (10.50s - 14.70s): Prayer / Du'a under Starry Sky
+      // ============================================================
+      function drawScene3(t) {
+        var localT = t - 10.5;
+        var aminBoost = smoothstep(13.1, 13.7, t);
 
+        drawNightSky(t, 0, 0.55 + 0.45 * aminBoost);
+        drawCrescentMoon(540, 138, 40, 1.0);
+
+        // Volumetric golden light beam descending from heaven
         ctx.save();
-        // Sekin kinematografik kamera uzoqlashuvi (pull-back)
-        const zoom = lerp(1.12, 0.96, easeInOutCubic(p));
-        ctx.translate(W * 0.5, H * 0.62);
-        ctx.scale(zoom, zoom);
-        ctx.translate(-W * 0.5, -H * 0.62);
-
-        drawNightSky(ctx, t, 0.96);
-        drawCrescentMoon(ctx, 540, 128, 0.7, 0.98);
-
-        const groundY = 1445;
-
-        // O'ng tarafdagi iliq ko'cha fonari
-        drawVintageStreetlamp(ctx, 815, groundY - 8, 825, t, 1.2);
-
-        // Ikkala chekkadagi nozik daraxt shoxlari ramkasi
-        const sway = Math.sin(t * 1.15) * 8;
-        ctx.strokeStyle = SILHOUETTE;
-        ctx.lineCap = 'round';
-        ctx.lineWidth = 14;
+        var beamAlpha = 0.20 + 0.24 * aminBoost;
+        var beamGrad = ctx.createLinearGradient(540, 180, 540, 1460);
+        beamGrad.addColorStop(0, 'rgba(255, 224, 152, ' + beamAlpha + ')');
+        beamGrad.addColorStop(0.55, 'rgba(240, 182, 92, ' + (beamAlpha * 0.52) + ')');
+        beamGrad.addColorStop(1, 'rgba(240, 182, 92, 0)');
+        ctx.fillStyle = beamGrad;
         ctx.beginPath();
-        ctx.moveTo(-25, 1120);
-        ctx.quadraticCurveTo(110, 1005 + sway, 225, 910 + sway);
-        ctx.stroke();
-        ctx.lineWidth = 7;
-        ctx.beginPath();
-        ctx.moveTo(85, 1030 + sway * 0.6);
-        ctx.quadraticCurveTo(150, 940 + sway, 200, 865 + sway);
-        ctx.stroke();
-
-        ctx.lineWidth = 12;
-        ctx.beginPath();
-        ctx.moveTo(W + 25, 1040);
-        ctx.quadraticCurveTo(W - 95, 955 - sway, W - 195, 885 - sway);
-        ctx.stroke();
-
-        // Yumshoq tepalik
-        ctx.fillStyle = SILHOUETTE;
-        ctx.beginPath();
-        ctx.moveTo(-50, H + 50);
-        ctx.lineTo(-50, groundY + 20);
-        ctx.quadraticCurveTo(W * 0.5, groundY - 36, W + 50, groundY + 22);
-        ctx.lineTo(W + 50, H + 50);
-        ctx.closePath();
-        ctx.fill();
-        drawGrass(ctx, groundY - 8, t, 0.3);
-
-        // MARKAZDA ONASINI MEHR BILAN QUCHOQLAB TURGAN O'G'IL SILUETI
-        const breath = Math.sin(t * 1.35) * 2.2;
-        const clothSway = Math.sin(t * 1.2) * 6;
-
-        ctx.save();
-        ctx.translate(495, groundY - 14);
-        ctx.fillStyle = SILHOUETTE;
-
-        // O'g'il (chap tarafda, biroz balandroq, onasini mahkam quchoqlagan)
-        drawTaperedLimb(ctx, -46, -138, -50, 4, 29, 19);
-        drawTaperedLimb(ctx, -22, -138, -18, 4, 29, 19);
-        ctx.beginPath();
-        ctx.ellipse(-42, 6, 22, 8, 0, 0, Math.PI * 2);
-        ctx.ellipse(-10, 6, 22, 8, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // O'g'il paltosi va onaning uzun ko'ylagi mehrli quchoqda birlashadi
-        ctx.beginPath();
-        ctx.moveTo(-64, -338 + breath);
-        ctx.bezierCurveTo(-88, -282 + breath, -94, -196, -96 + clothSway, -104);
-        ctx.quadraticCurveTo(-48, -92, -6, -104);
-        // Onaning uzun ko'ylagi etagi
-        ctx.lineTo(-10, 8);
-        ctx.quadraticCurveTo(42, 18, 92 + clothSway * 0.6, 8);
-        ctx.bezierCurveTo(88, -142, 76, -242, 54, -298 + breath);
-        ctx.quadraticCurveTo(32, -314 + breath, 12, -304 + breath);
-        ctx.bezierCurveTo(-4, -326 + breath, -36, -352 + breath, -64, -338 + breath);
+        ctx.moveTo(430, 160);
+        ctx.lineTo(650, 160);
+        ctx.lineTo(840, 1480);
+        ctx.lineTo(240, 1480);
         ctx.closePath();
         ctx.fill();
 
-        // O'g'ilning onasini quchoqlab turgan qo'li
-        drawTaperedLimb(ctx, -30, -296 + breath, 28, -254 + breath, 24, 17);
-        drawTaperedLimb(ctx, 28, -254 + breath, 58, -246 + breath, 17, 12);
-
-        // O'g'il boshi (onasi boshi ustiga mehr bilan egilgan)
-        drawSmoothHead(ctx, -20, -376 + breath, 1.05, 0.22, 1, 'rgba(255, 218, 140, 0.78)', 'crown');
-
-        // Ro'molli ona boshi (o'g'lining ko'ksiga suyangan)
-        drawMotherHead(ctx, 26, -336 + breath, 1.02, -0.14, -1, 'rgba(255, 222, 148, 0.88)', 'back');
-
-        // Fonar tomondan quchoq bo'ylab tushgan yorqin oltin rim-light
-        ctx.strokeStyle = 'rgba(255, 222, 148, 0.84)';
-        ctx.lineWidth = 3.0;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(54, -298 + breath);
-        ctx.bezierCurveTo(76, -242, 88, -142, 92 + clothSway * 0.6, -12);
-        ctx.stroke();
-
+        // Extra radial halo around raised du'a hands during "Amin."
+        if (aminBoost > 0.01) {
+          var halo = ctx.createRadialGradient(556, 1045, 10, 556, 1045, 260);
+          halo.addColorStop(0, 'rgba(255, 234, 174, ' + (0.42 * aminBoost) + ')');
+          halo.addColorStop(0.5, 'rgba(244, 188, 96, ' + (0.14 * aminBoost) + ')');
+          halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(556, 1045, 260, 0, Math.PI * 2);
+          ctx.fill();
+        }
         ctx.restore();
 
-        drawAutumnLeaves(ctx, t, 0.88);
-        drawLuminousDust(ctx, t, 0.96, 0.9, 96);
-        ctx.restore();
+        // Ascending prayer sparks
+        for (var i = 0; i < prayerSparks.length; i++) {
+          var sp = prayerSparks[i];
+          var speedMult = 1 + aminBoost * 0.9;
+          var sy = 1320 - ((localT * sp.speed * speedMult + sp.phase * 110) % 920);
+          var sx = sp.x + Math.sin(t * 1.5 + sp.phase) * 26;
+          var alpha = smoothstep(420, 620, sy) * (1 - smoothstep(1220, 1320, sy));
+          ctx.fillStyle = 'rgba(255, 228, 162, ' + ((0.45 + 0.45 * aminBoost) * alpha) + ')';
+          ctx.beginPath();
+          ctx.arc(sx, sy, sp.r * (1 + aminBoost * 0.25), 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        var groundY = 1435;
+        var breathe = Math.sin(t * 1.6) * 3;
+        var handLift = -aminBoost * 16;
+
+        // Son standing in reverent du'a profile (left-of-center, facing right)
+        renderUnifiedSilhouette(function (c) {
+          var px = 468;
+          drawManHeadProfile(c, px + 14, 902 + breathe, 0.98, true, 0.14 - aminBoost * 0.08);
+
+          // Torso & coat
+          c.beginPath();
+          c.moveTo(px - 28, 974 + breathe);
+          c.quadraticCurveTo(px + 10, 962 + breathe, px + 36, 982 + breathe);
+          c.bezierCurveTo(px + 48, 1060, px + 46, 1150, px + 54, 1254);
+          c.lineTo(px - 48, 1262);
+          c.bezierCurveTo(px - 46, 1155, px - 46, 1055, px - 28, 974 + breathe);
+          c.closePath();
+          c.fill();
+
+          // Legs & shoes
+          c.beginPath();
+          c.moveTo(px - 32, 1254);
+          c.lineTo(px - 36, groundY - 4);
+          c.lineTo(px - 8, groundY - 4);
+          c.lineTo(px - 4, 1254);
+          c.closePath();
+          c.fill();
+
+          c.beginPath();
+          c.moveTo(px + 6, 1252);
+          c.lineTo(px + 14, groundY - 4);
+          c.lineTo(px + 42, groundY - 4);
+          c.lineTo(px + 38, 1250);
+          c.closePath();
+          c.fill();
+
+          c.beginPath();
+          c.ellipse(px - 16, groundY - 2, 22, 9, 0, 0, Math.PI * 2);
+          c.ellipse(px + 34, groundY - 2, 24, 9, 0, 0, Math.PI * 2);
+          c.fill();
+
+          // Natural raised du'a arm + cupped open palms
+          drawContinuousBezierArm(
+            c,
+            px + 14, 1004 + breathe,
+            px + 54, 1094 + breathe * 0.5,
+            px + 114, 1054 + handLift,
+            19, 14, 10.5
+          );
+
+          // Cupped open palms facing upward in du'a
+          c.beginPath();
+          c.moveTo(px + 108, 1058 + handLift);
+          c.quadraticCurveTo(px + 132, 1062 + handLift, px + 148, 1038 + handLift);
+          c.quadraticCurveTo(px + 142, 1028 + handLift, px + 126, 1038 + handLift);
+          c.quadraticCurveTo(px + 116, 1044 + handLift, px + 104, 1046 + handLift);
+          c.closePath();
+          c.fill();
+        }, 4, -3, '#fbe09e', 0.94, '#050812');
+
+        drawHillAndGrass(groundY);
       }
 
-      function renderSceneById(ctx, sceneId, t) {
-        const sc = SCENES[sceneId];
-        const localT = Math.max(0, t - sc.start);
-        switch (sceneId) {
-          case 0: drawScene1(ctx, t, localT); break;
-          case 1: drawScene2(ctx, t, localT); break;
-          case 2: drawScene3(ctx, t, localT); break;
-          default: drawScene4(ctx, t, localT); break;
+      // ============================================================
+      // SCENE 4 (14.70s - 20.566s): Tender Forehead Kiss & Sky Pan
+      // ============================================================
+      function drawScene4(t) {
+        var panProgress = smoothstep(17.1, 19.8, t);
+        var panY = panProgress * 460;
+
+        drawNightSky(t, panY, 0.78 * (1 - panProgress * 0.4));
+        drawCrescentMoon(540, 128 + panY * 0.42, 38 + panProgress * 12, 1.0);
+        drawFallingLeaves(t, 0.85 * (1 - panProgress * 0.5), panY * 0.6);
+
+        var groundY = 1435 + panY;
+
+        if (groundY < H + 320) {
+          // Warm backlit moon/horizon halo directly behind embracing figures
+          var backGlow = ctx.createRadialGradient(540, 1080 + panY, 30, 540, 1080 + panY, 440);
+          backGlow.addColorStop(0, 'rgba(255, 214, 134, 0.48)');
+          backGlow.addColorStop(0.5, 'rgba(222, 152, 68, 0.16)');
+          backGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = backGlow;
+          ctx.beginPath();
+          ctx.arc(540, 1080 + panY, 440, 0, Math.PI * 2);
+          ctx.fill();
+
+          var breathe = Math.sin(t * 1.5) * 2.5;
+
+          // Son (left, leaning tenderly to kiss mother's forehead)
+          renderUnifiedSilhouette(function (c) {
+            var sx = 446;
+            drawManHeadProfile(c, sx + 48, 916 + panY + breathe, 0.96, true, 0.24);
+
+            // Leaning torso & coat
+            c.beginPath();
+            c.moveTo(sx - 20, 980 + panY + breathe);
+            c.quadraticCurveTo(sx + 18, 966 + panY + breathe, sx + 48, 984 + panY + breathe);
+            c.bezierCurveTo(sx + 60, 1060 + panY, sx + 52, 1152 + panY, sx + 48, 1254 + panY);
+            c.lineTo(sx - 46, 1260 + panY);
+            c.bezierCurveTo(sx - 44, 1154 + panY, sx - 42, 1054 + panY, sx - 20, 980 + panY + breathe);
+            c.closePath();
+            c.fill();
+
+            // Legs & shoes (distinct negative space between son and mother below waist)
+            c.beginPath();
+            c.moveTo(sx - 30, 1254 + panY);
+            c.lineTo(sx - 36, groundY - 4);
+            c.lineTo(sx - 8, groundY - 4);
+            c.lineTo(sx - 4, 1254 + panY);
+            c.closePath();
+            c.fill();
+
+            c.beginPath();
+            c.moveTo(sx + 6, 1252 + panY);
+            c.lineTo(sx + 12, groundY - 4);
+            c.lineTo(sx + 40, groundY - 4);
+            c.lineTo(sx + 34, 1250 + panY);
+            c.closePath();
+            c.fill();
+
+            c.beginPath();
+            c.ellipse(sx - 18, groundY - 2, 22, 9, 0, 0, Math.PI * 2);
+            c.ellipse(sx + 32, groundY - 2, 24, 9, 0, 0, Math.PI * 2);
+            c.fill();
+
+            // Son's gentle arm resting lightly around mother's upper shoulder
+            drawContinuousBezierArm(
+              c,
+              sx + 26, 1004 + panY + breathe,
+              sx + 82, 1040 + panY + breathe,
+              sx + 132, 1022 + panY + breathe,
+              18, 14, 10.5
+            );
+          }, -3, -2, '#f9d48c', 0.9, '#050812');
+
+          // Mother (right, 45-50 yosh, head gently tilted up with serene dignity)
+          renderUnifiedSilhouette(function (c) {
+            var mx = 594;
+            drawMotherHeadProfile(c, mx - 24, 956 + panY + breathe * 0.8, 0.95, false);
+
+            // Mature graceful dress & kamzul
+            c.beginPath();
+            c.moveTo(mx - 34, 1024 + panY + breathe * 0.8);
+            c.quadraticCurveTo(mx + 2, 1012 + panY + breathe * 0.8, mx + 36, 1028 + panY + breathe * 0.8);
+            c.bezierCurveTo(mx + 58, 1110 + panY, mx + 62, 1246 + panY, mx + 72, groundY + 4);
+            c.lineTo(mx - 54, groundY + 4);
+            c.bezierCurveTo(mx - 48, 1265 + panY, mx - 46, 1134 + panY, mx - 34, 1024 + panY + breathe * 0.8);
+            c.closePath();
+            c.fill();
+
+            // Mother's hand resting softly over son's chest/arm
+            drawContinuousBezierArm(
+              c,
+              mx - 12, 1052 + panY + breathe * 0.8,
+              mx - 56, 1106 + panY + breathe * 0.6,
+              mx - 102, 1076 + panY + breathe * 0.6,
+              17, 13, 10
+            );
+          }, 4, -2, '#f9d48c', 0.92, '#050812');
+
+          drawHillAndGrass(groundY);
         }
       }
 
-      // =========================================================================
-      // @sadi.vsn BRENDINGI, SUBTITRLAR VA ANTI-BANDING DONADORLIK
-      // =========================================================================
-      function drawBrandSignature(ctx, t) {
-        const outroBoost = smoothstep(17.5, 19.2, t);
-        const outroFade = 1 - smoothstep(19.6, 20.5, t);
-        const alpha = lerp(0.45, 0.92, outroBoost) * outroFade;
-        if (alpha <= 0.01) return;
+      // ============================================================
+      // MASTER FRAME RENDERER (Strict exclusive scenes + Dip-to-Black)
+      // ============================================================
+      function renderFrame(t) {
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = '#040710';
+        ctx.fillRect(0, 0, W, H);
 
-        const fontSize = Math.round(lerp(30, 40, outroBoost));
-        const y = lerp(224, 236, outroBoost);
-        const lineLen = lerp(40, 76, outroBoost);
-        const gap = lerp(104, 134, outroBoost);
+        // Strict exclusive scene routing (zero scene bleeding)
+        if (t < 5.40) {
+          drawScene1(t);
+        } else if (t < 10.50) {
+          drawScene2(t);
+        } else if (t < 14.70) {
+          drawScene3(t);
+        } else {
+          drawScene4(t);
+        }
 
-        ctx.save();
-        ctx.globalAlpha = alpha;
-        ctx.font = '600 ' + fontSize + 'px "Playfair Display", Georgia, serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillStyle = '#ffdf9e';
-        ctx.shadowColor = 'rgba(255, 157, 59, 0.56)';
-        ctx.shadowBlur = lerp(10, 24, outroBoost);
-        ctx.fillText('@sadi.vsn', W * 0.5, y);
+        // Subtle vignette for cinematic depth
+        var vig = ctx.createRadialGradient(W * 0.5, H * 0.46, W * 0.36, W * 0.5, H * 0.5, H * 0.68);
+        vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
+        vig.addColorStop(1, 'rgba(2, 4, 10, 0.46)');
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, W, H);
 
-        const leftGrad = ctx.createLinearGradient(W * 0.5 - gap - lineLen, y, W * 0.5 - gap, y);
-        leftGrad.addColorStop(0, 'rgba(255, 204, 102, 0)');
-        leftGrad.addColorStop(1, 'rgba(255, 204, 102, 0.8)');
-        ctx.strokeStyle = leftGrad;
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.moveTo(W * 0.5 - gap - lineLen, y);
-        ctx.lineTo(W * 0.5 - gap, y);
-        ctx.stroke();
+        // Watermark & Subtitles
+        drawWatermark(t);
+        drawSubtitles(t);
 
-        const rightGrad = ctx.createLinearGradient(W * 0.5 + gap, y, W * 0.5 + gap + lineLen, y);
-        rightGrad.addColorStop(0, 'rgba(255, 204, 102, 0.8)');
-        rightGrad.addColorStop(1, 'rgba(255, 204, 102, 0)');
-        ctx.strokeStyle = rightGrad;
-        ctx.beginPath();
-        ctx.moveTo(W * 0.5 + gap, y);
-        ctx.lineTo(W * 0.5 + gap + lineLen, y);
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      function drawSubtitles(ctx, t) {
-        if (!state.isPlaying && !state.isEnded) return;
-        for (let i = 0; i < SUBTITLES.length; i++) {
-          const sub = SUBTITLES[i];
-          if (t >= sub.start && t <= sub.end) {
-            const fadeDur = Math.min(0.38, (sub.end - sub.start) * 0.24);
-            const fadeIn = smoothstep(sub.start, sub.start + fadeDur, t);
-            const fadeOut = 1 - smoothstep(sub.end - fadeDur, sub.end, t);
-            const alpha = clamp(fadeIn * fadeOut, 0, 1);
-            if (alpha <= 0.01) return;
-
-            const driftY = lerp(12, 0, easeOutCubic(fadeIn));
-            const baseY = H * 0.785 + driftY; // ~78% xavfsiz hudud
-
-            const bg = ctx.createRadialGradient(W * 0.5, baseY, 24, W * 0.5, baseY, 470);
-            bg.addColorStop(0, 'rgba(3, 7, 18, ' + (0.52 * alpha).toFixed(3) + ')');
-            bg.addColorStop(1, 'rgba(3, 7, 18, 0)');
-            ctx.fillStyle = bg;
-            ctx.fillRect(40, baseY - 125, W - 80, 250);
-
-            drawSerifText(ctx, sub.lines, W * 0.5, baseY, 64, sub.italic ? 58 : 48, alpha, {
-              italic: sub.italic,
-              weight: '600',
-              color: '#faebd0',
-              glowColor: 'rgba(255, 157, 59, 0.4)',
-              glowBlur: 16,
-            });
-            break;
+        // Smooth dip-to-black transitions at exact scene boundaries (5.40s, 10.50s, 14.70s)
+        var dipAlpha = 0;
+        var cuts = [5.40, 10.50, 14.70];
+        var halfDip = 0.24;
+        for (var i = 0; i < cuts.length; i++) {
+          var dist = Math.abs(t - cuts[i]);
+          if (dist < halfDip) {
+            dipAlpha = Math.max(dipAlpha, 1 - dist / halfDip);
           }
         }
+        // Intro & Outro fade
+        if (t < 0.35) dipAlpha = Math.max(dipAlpha, 1 - t / 0.35);
+        if (t > DURATION - 0.75) dipAlpha = Math.max(dipAlpha, clamp((t - (DURATION - 0.75)) / 0.75, 0, 1));
+
+        if (dipAlpha > 0.005) {
+          ctx.fillStyle = 'rgba(0, 0, 0, ' + clamp(dipAlpha, 0, 1) + ')';
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        // Anti-banding moving subtle grain pass
+        ctx.save();
+        var gx = Math.floor((t * 37) % 128);
+        var gy = Math.floor((t * 53) % 128);
+        var pattern = ctx.createPattern(grainCanvas, 'repeat');
+        ctx.translate(-gx, -gy);
+        ctx.fillStyle = pattern;
+        ctx.fillRect(gx, gy, W + 128, H + 128);
+        ctx.restore();
       }
 
-      function drawAtmosphereFinish(ctx) {
-        if (grainPattern) {
+      // ============================================================
+      // AUDIO & PLAYBACK ENGINE
+      // ============================================================
+      var controlsEl = document.getElementById('controls');
+      var playBtn = document.getElementById('playBtn');
+      var playIcon = document.getElementById('playIcon');
+      var exportBtn = document.getElementById('exportBtn');
+      var statusPill = document.getElementById('statusPill');
+      var exportModal = document.getElementById('exportModal');
+      var exportInfo = document.getElementById('exportInfo');
+      var downloadLink = document.getElementById('downloadLink');
+      var shareBtn = document.getElementById('shareBtn');
+      var closeModalBtn = document.getElementById('closeModalBtn');
+
+      var audio = null;
+      var audioReady = false;
+      var audioCtx = null;
+      var mediaDest = null;
+      var audioSourceNode = null;
+
+      var isPlaying = false;
+      var isExporting = false;
+      var currentTime = 0;
+      var lastPerf = 0;
+      var idleTime = 0;
+      var exportedFile = null;
+      var exportedUrl = null;
+
+      function initAudioElement() {
+        if (audio) return;
+        audio = document.createElement('audio');
+        audio.crossOrigin = 'anonymous';
+        audio.preload = 'auto';
+        audio.playsInline = true;
+        audio.src = 'audio.mp4';
+
+        audio.addEventListener('canplaythrough', function () {
+          audioReady = true;
+        });
+
+        audio.addEventListener('error', function () {
+          if (audio.src.indexOf('audio.mp4') !== -1) {
+            audio.src = 'audio.mp3';
+          } else {
+            audioReady = false;
+          }
+        });
+      }
+
+      function setPlayIcon(mode) {
+        if (mode === 'replay') {
+          playIcon.innerHTML = '<path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"></path>';
+          playIcon.style.marginLeft = '0px';
+        } else {
+          playIcon.innerHTML = '<path d="M8 5v14l11-7z"></path>';
+          playIcon.style.marginLeft = '3px';
+        }
+      }
+
+      function startPlayback(fromStart) {
+        initAudioElement();
+        if (fromStart || currentTime >= DURATION - 0.05) {
+          currentTime = 0;
+        }
+        isPlaying = true;
+        lastPerf = performance.now();
+        controlsEl.classList.add('hidden');
+
+        if (audio && audioReady) {
           try {
-            const ox = Math.floor(Math.random() * 128);
-            const oy = Math.floor(Math.random() * 128);
-            ctx.save();
-            ctx.globalAlpha = 0.028;
-            ctx.translate(-ox, -oy);
-            ctx.fillStyle = grainPattern;
-            ctx.fillRect(ox, oy, W + 128, H + 128);
-            ctx.restore();
+            audio.currentTime = currentTime;
+            var p = audio.play();
+            if (p && p.catch) p.catch(function () {});
+          } catch (e) {}
+        }
+      }
+
+      function pausePlayback(showReplay) {
+        isPlaying = false;
+        if (audio) {
+          try { audio.pause(); } catch (e) {}
+        }
+        setPlayIcon(showReplay ? 'replay' : 'play');
+        if (!isExporting) {
+          controlsEl.classList.remove('hidden');
+        }
+      }
+
+      playBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (isExporting) return;
+        startPlayback(currentTime >= DURATION - 0.1);
+      });
+
+      canvas.addEventListener('click', function () {
+        if (isExporting || exportModal.classList.contains('open')) return;
+        if (isPlaying) {
+          pausePlayback(false);
+        } else {
+          startPlayback(currentTime >= DURATION - 0.1);
+        }
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (isExporting) return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          if (isPlaying) pausePlayback(false);
+          else startPlayback(currentTime >= DURATION - 0.1);
+        } else if (e.key === 'e' || e.key === 'E') {
+          e.preventDefault();
+          startExport();
+        }
+      });
+
+      // ============================================================
+      // 1080p EXPORT (Safari MP4 + Chrome MP4/WebM + Manual Save/Share)
+      // ============================================================
+      function pickSupportedMime() {
+        if (typeof MediaRecorder === 'undefined') return '';
+        var candidates = [
+          'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+          'video/mp4;codecs=avc1',
+          'video/mp4',
+          'video/webm;codecs=vp9,opus',
+          'video/webm;codecs=vp8,opus',
+          'video/webm'
+        ];
+        for (var i = 0; i < candidates.length; i++) {
+          if (MediaRecorder.isTypeSupported(candidates[i])) {
+            return candidates[i];
+          }
+        }
+        return '';
+      }
+
+      function startExport() {
+        if (isExporting) return;
+        if (typeof MediaRecorder === 'undefined' || !canvas.captureStream) {
+          alert("Brauzeringiz to'g'ridan-to'g'ri video eksportini qo'llamaydi. Safari yoki Chrome'ning yangi versiyasida oching.");
+          return;
+        }
+
+        initAudioElement();
+        isExporting = true;
+        controlsEl.classList.add('hidden');
+        statusPill.style.display = 'block';
+        statusPill.textContent = '1080p yozilmoqda: 0%';
+
+        var stream = canvas.captureStream(60);
+
+        // Attach audio track if available
+        if (audio && audioReady) {
+          try {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (!audioCtx && AC) {
+              audioCtx = new AC();
+              mediaDest = audioCtx.createMediaStreamDestination();
+              audioSourceNode = audioCtx.createMediaElementSource(audio);
+              audioSourceNode.connect(mediaDest);
+              audioSourceNode.connect(audioCtx.destination);
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+              audioCtx.resume();
+            }
+            if (mediaDest && mediaDest.stream.getAudioTracks().length > 0) {
+              stream.addTrack(mediaDest.stream.getAudioTracks()[0]);
+            }
           } catch (e) {}
         }
 
-        const vig = ctx.createRadialGradient(W * 0.5, H * 0.48, W * 0.34, W * 0.5, H * 0.5, H * 0.68);
-        vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
-        vig.addColorStop(0.72, 'rgba(0, 0, 0, 0.24)');
-        vig.addColorStop(1, 'rgba(0, 0, 0, 0.72)');
-        ctx.fillStyle = vig;
-        ctx.fillRect(0, 0, W, H);
-      }
+        var mime = pickSupportedMime();
+        var opts = { videoBitsPerSecond: 18000000 };
+        if (mime) opts.mimeType = mime;
 
-      // =========================================================================
-      // ASOSIY KADR CHIZUVCHI (0.55s CROSSFADE + 19.5s-20.566s QORAYISH)
-      // =========================================================================
-      function renderFrame(t) {
-        t = clamp(t, 0, TOTAL_DURATION);
-
-        let activeIdx = SCENES.length - 1;
-        for (let i = 0; i < SCENES.length; i++) {
-          if (t >= SCENES[i].start && t < SCENES[i].end) {
-            activeIdx = i;
-            break;
-          }
-        }
-
-        const activeScene = SCENES[activeIdx];
-        const nextIdx = activeIdx + 1;
-
-        mainCtx.fillStyle = '#030712';
-        mainCtx.fillRect(0, 0, W, H);
-
-        if (nextIdx < SCENES.length && t > activeScene.end - CROSSFADE_DUR) {
-          const blend = smoothstep(activeScene.end - CROSSFADE_DUR, activeScene.end, t);
-          renderSceneById(ctxA, activeIdx, t);
-          renderSceneById(ctxB, nextIdx, t);
-
-          mainCtx.globalAlpha = 1;
-          mainCtx.drawImage(bufA, 0, 0);
-          mainCtx.globalAlpha = blend;
-          mainCtx.drawImage(bufB, 0, 0);
-          mainCtx.globalAlpha = 1;
-        } else {
-          renderSceneById(ctxA, activeIdx, t);
-          mainCtx.drawImage(bufA, 0, 0);
-        }
-
-        drawAtmosphereFinish(mainCtx);
-        drawBrandSignature(mainCtx, t);
-        drawSubtitles(mainCtx, t);
-
-        if (t > 19.5) {
-          const fadeEnd = smoothstep(19.5, TOTAL_DURATION, t);
-          mainCtx.fillStyle = 'rgba(0, 0, 0, ' + fadeEnd.toFixed(3) + ')';
-          mainCtx.fillRect(0, 0, W, H);
-        }
-      }
-
-      // =========================================================================
-      // AUDIO SINXRONIZATSIYA VA ISHONCHLI 1080p EKSPORT (iOS SAFARI + CHROME)
-      // =========================================================================
-      function ensureAudioElement() {
+        var recorder;
         try {
-          if (!audioEl) {
-            audioEl = new Audio();
-            audioEl.preload = 'auto';
-            audioEl.playsInline = true;
-            audioEl.crossOrigin = 'anonymous';
-            audioEl.src = './audio.mp4';
-            audioEl.addEventListener('error', function () {
-              try {
-                if (!audioFallbackTried) {
-                  audioFallbackTried = true;
-                  audioEl.src = './audio.mp3';
-                  audioEl.load();
-                } else {
-                  state.audioActive = false;
-                }
-              } catch (e) {
-                state.audioActive = false;
-              }
-            });
-          }
-          return audioEl;
-        } catch (e) {
-          return null;
+          recorder = new MediaRecorder(stream, opts);
+        } catch (err) {
+          recorder = new MediaRecorder(stream);
         }
-      }
 
-      function ensureWebAudioStream() {
-        try {
-          const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtxClass || !audioEl) return null;
-          if (!audioCtx) {
-            audioCtx = new AudioCtxClass();
-            mediaStreamDest = audioCtx.createMediaStreamDestination();
-            mediaSourceNode = audioCtx.createMediaElementSource(audioEl);
-            mediaSourceNode.connect(audioCtx.destination);
-            mediaSourceNode.connect(mediaStreamDest);
-          }
-          if (audioCtx.state === 'suspended') {
-            audioCtx.resume().catch(function () {});
-          }
-          return mediaStreamDest ? mediaStreamDest.stream : null;
-        } catch (e) {
-          return null;
-        }
-      }
+        var chunks = [];
+        recorder.ondataavailable = function (ev) {
+          if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+        };
 
-      function pickBestMimeType() {
-        try {
-          if (typeof MediaRecorder === 'undefined') return '';
-          const priorityList = [
-            'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
-            'video/mp4',
-            'video/webm;codecs=vp9,opus',
-            'video/webm;codecs=vp8,opus',
-            'video/webm',
-          ];
-          for (let i = 0; i < priorityList.length; i++) {
-            if (MediaRecorder.isTypeSupported(priorityList[i])) {
-              return priorityList[i];
-            }
-          }
-          return '';
-        } catch (e) {
-          return '';
-        }
-      }
+        recorder.onstop = function () {
+          isExporting = false;
+          isPlaying = false;
+          statusPill.style.display = 'none';
 
-      function setOverlayState(mode) {
-        if (mode === 'hidden') {
-          overlayUI.classList.add('is-hidden');
-        } else {
-          overlayUI.classList.remove('is-hidden');
-          if (mode === 'replay') {
-            iconPlay.classList.add('hidden');
-            iconReplay.classList.remove('hidden');
-            playBtn.setAttribute('aria-label', 'Qayta ijro etish');
+          var finalMime = recorder.mimeType || mime || 'video/mp4';
+          var isMp4 = finalMime.indexOf('mp4') !== -1;
+          var ext = isMp4 ? 'mp4' : 'webm';
+          var fileName = 'dunyodagi-eng-yaxshi-onasiz.' + ext;
+          var blob = new Blob(chunks, { type: finalMime });
+
+          if (exportedUrl) URL.revokeObjectURL(exportedUrl);
+          exportedUrl = URL.createObjectURL(blob);
+          exportedFile = null;
+          try {
+            exportedFile = new File([blob], fileName, { type: finalMime });
+          } catch (e) {}
+
+          downloadLink.href = exportedUrl;
+          downloadLink.download = fileName;
+          exportInfo.textContent = '1080×1920 (' + ext.toUpperCase() + ', ' + (blob.size / (1024 * 1024)).toFixed(1) + ' MB) tayyor.';
+
+          if (navigator.canShare && exportedFile && navigator.canShare({ files: [exportedFile] })) {
+            shareBtn.style.display = 'inline-block';
           } else {
-            iconReplay.classList.add('hidden');
-            iconPlay.classList.remove('hidden');
-            playBtn.setAttribute('aria-label', 'Ijro etish');
-          }
-        }
-      }
-
-      function showExportError(msg) {
-        exportErrorMsg.textContent = msg;
-        exportErrorMsg.classList.remove('hidden');
-      }
-
-      function cleanupLastExportUrl() {
-        if (lastExportUrl) {
-          try { URL.revokeObjectURL(lastExportUrl); } catch (e) {}
-          lastExportUrl = null;
-        }
-        lastExportFile = null;
-      }
-
-      function openExportModal(blob, mimeType) {
-        cleanupLastExportUrl();
-        const isMp4 = mimeType.indexOf('mp4') !== -1;
-        const ext = isMp4 ? 'mp4' : 'webm';
-        const fileName = 'sadi_vsn_onam_1080p.' + ext;
-        const cleanMime = isMp4 ? 'video/mp4' : 'video/webm';
-
-        lastExportUrl = URL.createObjectURL(blob);
-        downloadFileBtn.href = lastExportUrl;
-        downloadFileBtn.download = fileName;
-
-        const sizeMb = (blob.size / (1024 * 1024)).toFixed(1);
-        exportModalInfo.textContent = 'Format: ' + ext.toUpperCase() + ' (' + sizeMb + ' MB). iPhone’da «Ulashish / Galereya» tugmasi orqali to‘g‘ridan-to‘g‘ri fotogalereyaga saqlashingiz mumkin.';
-
-        // iPhone Safari / Web Share API tekshiruvi
-        let canShareFile = false;
-        try {
-          lastExportFile = new File([blob], fileName, { type: cleanMime });
-          if (navigator.share && navigator.canShare && navigator.canShare({ files: [lastExportFile] })) {
-            canShareFile = true;
-          }
-        } catch (e) {
-          canShareFile = false;
-        }
-
-        if (canShareFile) {
-          shareFileBtn.classList.remove('hidden');
-        } else {
-          shareFileBtn.classList.add('hidden');
-        }
-
-        exportModal.classList.remove('hidden');
-      }
-
-      async function startPlayback() {
-        exportErrorMsg.classList.add('hidden');
-        exportModal.classList.add('hidden');
-
-        if (state.isEnded || state.time >= TOTAL_DURATION - 0.05) {
-          state.time = 0;
-          state.isEnded = false;
-        }
-
-        state.isPlaying = true;
-        state.lastTs = performance.now();
-        setOverlayState('hidden');
-
-        try {
-          const el = ensureAudioElement();
-          if (el) {
-            if (audioCtx && audioCtx.state === 'suspended') {
-              await audioCtx.resume();
-            }
-            if (Math.abs((el.currentTime || 0) - state.time) > 0.15) {
-              el.currentTime = state.time;
-            }
-            const playPromise = el.play();
-            if (playPromise && typeof playPromise.then === 'function') {
-              await playPromise;
-            }
-            state.audioActive = true;
-          }
-        } catch (e) {
-          state.audioActive = false;
-        }
-      }
-
-      function pausePlayback() {
-        state.isPlaying = false;
-        try {
-          if (audioEl && !audioEl.paused) audioEl.pause();
-        } catch (e) {}
-        setOverlayState('play');
-      }
-
-      function togglePlayback() {
-        if (state.isExporting) return;
-        if (state.isPlaying) pausePlayback();
-        else startPlayback();
-      }
-
-      async function startExport() {
-        if (state.isExporting) return;
-        exportErrorMsg.classList.add('hidden');
-        exportModal.classList.add('hidden');
-
-        const unsupportedMsg =
-          'Ushbu brauzerda to‘g‘ridan-to‘g‘ri video eksport qo‘llab-quvvatlanmaydi. GitHub Pages havolasini Safari yoki Chrome’da ochib urinib ko‘ring.';
-
-        try {
-          if (typeof MediaRecorder === 'undefined' || typeof mainCanvas.captureStream !== 'function') {
-            showExportError(unsupportedMsg);
-            return;
+            shareBtn.style.display = 'none';
           }
 
-          const mimeType = pickBestMimeType();
-          if (!mimeType) {
-            showExportError(unsupportedMsg);
-            return;
-          }
+          exportModal.classList.add('open');
+          setPlayIcon('replay');
+        };
 
-          state.isExporting = true;
-          exportCancelled = false;
-          recordedChunks = [];
-          state.time = 0;
-          state.isEnded = false;
+        // Reset timeline & start synchronized recording
+        currentTime = 0;
+        isPlaying = true;
+        lastPerf = performance.now();
 
-          exportBadge.classList.remove('hidden');
-          exportProgressText.textContent = 'Eksport qilinmoqda... 0%';
-
-          // Ijroni boshlash va barcha tugmalarni yashirish
-          await startPlayback();
-
-          let canvasStream = null;
+        if (audio && audioReady) {
           try {
-            canvasStream = mainCanvas.captureStream(60);
-          } catch (e) {
-            canvasStream = mainCanvas.captureStream(30);
-          }
-
-          const tracks = canvasStream.getVideoTracks().slice();
-
-          // Audio trekni xavfsiz qo'shish (bloklansa, video-only davom etadi)
-          if (state.audioActive) {
-            try {
-              const aStream = ensureWebAudioStream();
-              if (aStream) {
-                const aTracks = aStream.getAudioTracks();
-                for (let i = 0; i < aTracks.length; i++) {
-                  tracks.push(aTracks[i]);
-                }
-              }
-            } catch (e) {}
-          }
-
-          const combinedStream = new MediaStream(tracks);
-
-          try {
-            activeRecorder = new MediaRecorder(combinedStream, {
-              mimeType: mimeType,
-              videoBitsPerSecond: 16000000,
-              audioBitsPerSecond: 192000,
-            });
-          } catch (e) {
-            try {
-              activeRecorder = new MediaRecorder(combinedStream, { mimeType: mimeType });
-            } catch (e2) {
-              activeRecorder = new MediaRecorder(combinedStream);
-            }
-          }
-
-          activeRecorder.ondataavailable = function (ev) {
-            if (ev.data && ev.data.size > 0) {
-              recordedChunks.push(ev.data);
-            }
-          };
-
-          activeRecorder.onstop = function () {
-            const wasCancelled = exportCancelled;
-            state.isExporting = false;
-            exportBadge.classList.add('hidden');
-
-            if (!wasCancelled && recordedChunks.length > 0) {
-              const finalMime = (activeRecorder && activeRecorder.mimeType) ? activeRecorder.mimeType : mimeType;
-              const blob = new Blob(recordedChunks, { type: finalMime });
-              openExportModal(blob, finalMime);
-            }
-
-            recordedChunks = [];
-            activeRecorder = null;
-          };
-
-          activeRecorder.start(250);
-        } catch (e) {
-          state.isExporting = false;
-          exportBadge.classList.add('hidden');
-          pausePlayback();
-          showExportError(unsupportedMsg);
-        }
-      }
-
-      function cancelExport() {
-        if (!state.isExporting) return;
-        exportCancelled = true;
-        pausePlayback();
-        try {
-          if (activeRecorder && activeRecorder.state !== 'inactive') {
-            activeRecorder.stop();
-          }
-        } catch (e) {
-          state.isExporting = false;
-          exportBadge.classList.add('hidden');
-        }
-      }
-
-      // =========================================================================
-      // ASOSIY 60 FPS RENDER HALQASI (0-KADRDAN DARHOL JONLI KO'RINADI)
-      // =========================================================================
-      function animationLoop(now) {
-        const dt = state.lastTs ? Math.min(0.08, Math.max(0, (now - state.lastTs) / 1000)) : 0.016;
-        state.lastTs = now;
-
-        if (state.isPlaying) {
-          let synced = false;
-          try {
-            if (
-              state.audioActive &&
-              audioEl &&
-              audioEl.readyState >= 2 &&
-              !audioEl.paused &&
-              !audioEl.ended &&
-              !Number.isNaN(audioEl.currentTime)
-            ) {
-              state.time = audioEl.currentTime;
-              synced = true;
-            }
-          } catch (e) {
-            synced = false;
-          }
-
-          if (!synced) {
-            state.time += dt;
-          }
-
-          if (state.isExporting) {
-            const pct = Math.min(100, Math.round((state.time / TOTAL_DURATION) * 100));
-            exportProgressText.textContent = 'Eksport qilinmoqda... ' + pct + '%';
-          }
-
-          if (state.time >= TOTAL_DURATION) {
-            state.time = TOTAL_DURATION;
-            state.isPlaying = false;
-            state.isEnded = true;
-            try {
-              if (audioEl && !audioEl.paused) audioEl.pause();
-            } catch (e) {}
-            renderFrame(TOTAL_DURATION);
-            try {
-              if (state.isExporting && activeRecorder && activeRecorder.state !== 'inactive') {
-                activeRecorder.stop();
-              }
-            } catch (e) {}
-            setOverlayState('replay');
-          } else {
-            renderFrame(state.time);
-          }
-        } else if (!state.isEnded) {
-          // Boshlang'ich holatda ham 1-sahna jonli (yulduzlar, fonar, barglar, zarrachalar) ko'rinadi
-          state.idleTime += dt;
-          mainCtx.fillStyle = '#030712';
-          mainCtx.fillRect(0, 0, W, H);
-          drawScene1(mainCtx, state.idleTime, 0.7);
-          drawAtmosphereFinish(mainCtx);
-          drawBrandSignature(mainCtx, 0.7);
+            audio.currentTime = 0;
+            audio.play().catch(function () {});
+          } catch (e) {}
         }
 
-        requestAnimationFrame(animationLoop);
-      }
+        recorder.start(250);
 
-      // Hodisalar
-      playBtn.addEventListener('click', function (e) {
-        e.stopPropagation();
-        startPlayback();
-      });
+        var checkEnd = setInterval(function () {
+          var pct = Math.min(100, Math.floor((currentTime / DURATION) * 100));
+          statusPill.textContent = '1080p yozilmoqda: ' + pct + '%';
+
+          if (!isExporting || currentTime >= DURATION) {
+            clearInterval(checkEnd);
+            if (recorder.state !== 'inactive') {
+              recorder.stop();
+            }
+            if (audio) {
+              try { audio.pause(); } catch (e) {}
+            }
+          }
+        }, 120);
+      }
 
       exportBtn.addEventListener('click', function (e) {
         e.stopPropagation();
         startExport();
       });
 
-      cancelExportBtn.addEventListener('click', function (e) {
-        e.stopPropagation();
-        cancelExport();
-      });
-
-      shareFileBtn.addEventListener('click', async function () {
-        if (!lastExportFile || !navigator.share) return;
-        try {
-          await navigator.share({
-            files: [lastExportFile],
-            title: 'sadi.vsn - Onam',
-          });
-        } catch (e) {}
-      });
-
-      closeModalBtn.addEventListener('click', function () {
-        exportModal.classList.add('hidden');
-        setOverlayState('replay');
-      });
-
-      mainCanvas.addEventListener('click', function () {
-        togglePlayback();
-      });
-
-      window.addEventListener('keydown', function (e) {
-        if ((e.key === 'e' || e.key === 'E') && !state.isPlaying && !state.isExporting) {
-          startExport();
+      shareBtn.addEventListener('click', function () {
+        if (navigator.share && exportedFile) {
+          navigator.share({
+            files: [exportedFile],
+            title: 'Dunyodagi eng yaxshi onasiz'
+          }).catch(function () {});
         }
       });
 
-      // Darhol birinchi kadrni chizish va render halqasini boshlash
-      state.lastTs = performance.now();
-      drawScene1(mainCtx, 0.4, 0.7);
-      drawAtmosphereFinish(mainCtx);
-      drawBrandSignature(mainCtx, 0.7);
-      requestAnimationFrame(animationLoop);
+      closeModalBtn.addEventListener('click', function () {
+        exportModal.classList.remove('open');
+        controlsEl.classList.remove('hidden');
+      });
+
+      // ============================================================
+      // MAIN ANIMATION LOOP (Live idle preview before play)
+      // ============================================================
+      function tick(now) {
+        if (isPlaying) {
+          var dt = Math.min(0.05, (now - lastPerf) / 1000);
+          lastPerf = now;
+
+          if (audio && audioReady && !audio.paused && !isNaN(audio.currentTime)) {
+            currentTime = audio.currentTime;
+          } else {
+            currentTime += dt;
+          }
+
+          if (currentTime >= DURATION) {
+            currentTime = DURATION;
+            renderFrame(DURATION);
+            if (!isExporting) {
+              pausePlayback(true);
+            }
+          } else {
+            renderFrame(currentTime);
+          }
+        } else {
+          idleTime += 0.016;
+          // Show live breathing current frame while paused
+          var previewT = currentTime > 0 ? currentTime : (0.5 + (idleTime % 4.5));
+          renderFrame(previewT);
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      // Initial render & loop start
+      renderFrame(0.6);
+      requestAnimationFrame(tick);
     })();
   </script>
 </body>
